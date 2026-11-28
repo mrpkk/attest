@@ -86,3 +86,44 @@ def test_state_keeps_per_product_status(tmp_path, monkeypatch):
     pw.run_once(state, send=lambda text: (True, ""))
     saved = json.loads(state.read_text())
     assert saved["status"] == "ok" and saved["products"]["site-guard-year"]["cashier"] == 200
+
+
+def _load_pw():
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("pw_tests", root / "scripts" / "products_watchdog.py")
+    pw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pw)
+    return pw
+
+
+class _Guard:
+    def __init__(self, sites, result):
+        self._sites = sites
+        self._result = result
+
+    def load(self):
+        return self._sites
+
+    def check_http(self, url):
+        return self._result
+
+
+def test_own_host_restart_is_not_a_product_failure(monkeypatch):
+    """Сторож живёт на attest.rta.lat: его перезапуск давал 520 по своему же адресу и ложную тревогу."""
+    pw = _load_pw()
+    monkeypatch.setattr(pw.time, "sleep", lambda *_: None)
+    ok, detail = pw.site_guard_ok(guard=_Guard([{"url": "https://attest.rta.lat"}], (False, 520, "cf")),
+                                  own_healthy=lambda host: host == "attest.rta.lat")
+    assert ok, detail
+    assert "пропущено" in detail
+
+
+def test_foreign_host_failure_is_still_a_problem(monkeypatch):
+    pw = _load_pw()
+    monkeypatch.setattr(pw.time, "sleep", lambda *_: None)
+    ok, detail = pw.site_guard_ok(guard=_Guard([{"url": "https://client.example"}], (False, 503, "down")),
+                                  own_healthy=lambda host: True)
+    assert not ok and "client.example" in detail

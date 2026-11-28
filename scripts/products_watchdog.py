@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -49,21 +50,65 @@ def http_code(url: str, timeout: int = 15) -> int:
         return 0
 
 
-def site_guard_ok() -> tuple[bool, str]:
-    """Живые проверки зарегистрированных сайтов (то, что продаём за $49/год)."""
+def _host_of(url: str) -> str:
     try:
-        sys.path.insert(0, str(ROOT))
-        from attest import site_guard
+        from urllib.parse import urlparse
 
-        sites = site_guard.load()
+        return urlparse(url).netloc.lower().removeprefix("www.")
+    except ValueError:
+        return ""
+
+
+def _own_host() -> str:
+    """Хост, на котором живёт сам сторож: его перезапуск — не поломка продукта."""
+    return os.environ.get("ATTEST_OWN_HOST") or "attest.rta.lat"
+
+
+def _own_host_healthy(host: str) -> bool:
+    try:
+        req = urllib.request.Request(f"https://{host}/health", headers={"User-Agent": "attest-products/1"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            return r.status == 200
+    except Exception:  # noqa: BLE001 — нет ответа = сервис действительно лежит
+        return False
+
+
+def site_guard_ok(guard=None, own_healthy=None) -> tuple[bool, str]:
+    """Живые проверки зарегистрированных сайтов (то, что продаём за $49/год).
+
+    `guard` и `own_healthy` — точки подмены для тестов: иначе тест лезет в сеть и в импорт.
+    """
+    try:
+        if guard is None:
+            sys.path.insert(0, str(ROOT))
+            from attest import site_guard as guard
+
+        healthy = own_healthy or _own_host_healthy
+        sites = guard.load()
         if not sites:
             return False, "нет зарегистрированных сайтов"
         bad = []
+        skipped = []
+        own_host = _own_host()
         for site in sites:
-            ok, code, detail = site_guard.check_http(site["url"])
+            ok, code, detail = guard.check_http(site["url"])
+            if not ok:
+                # 28.11.2026: сторож живёт на том же хосте, что и attest.rta.lat. Каждый перезапуск
+                # сервиса давал 520 по своему же адресу и ложную тревогу «продукт сломан».
+                # Свой хост перепроверяем один раз и, если /health отвечает, считаем пропуском.
+                time.sleep(2)
+                ok, code, detail = guard.check_http(site["url"])
+                if not ok and healthy(own_host) and _host_of(site["url"]) == own_host:
+                    skipped.append(f"{site['url']} → {code or detail[:30]} (свой хост, пропущено)")
+                    continue
             if not ok:
                 bad.append(f"{site['url']} → {code or detail[:40]}")
-        return (not bad), ("; ".join(bad) if bad else f"{len(sites)} сайтов отвечают")
+        if bad:
+            return False, "; ".join(bad)
+        note = f"{len(sites)} сайтов отвечают"
+        if skipped:
+            note += "; " + "; ".join(skipped)
+        return True, note
     except Exception as exc:  # noqa: BLE001
         return False, f"{type(exc).__name__}: {exc}"[:120]
 
