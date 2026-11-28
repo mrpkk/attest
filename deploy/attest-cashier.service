@@ -1,0 +1,7 @@
+[Unit]
+Description=attest — быстрая проверка кассы и туннеля (2 минуты)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/media/Sruti/iamthat/work/sales/attest
+ExecStart=/usr/bin/python3 scripts/products_watchdog.py --cashier

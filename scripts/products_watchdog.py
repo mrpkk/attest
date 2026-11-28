@@ -177,8 +177,14 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--cashier", action="store_true", help="быстрая проверка кассы и туннеля")
     a = ap.parse_args()
     res = run_once()
+    if a.cashier:
+        res = cashier_once()
+        print(f"касса: {res['status']} · публично {res['public']} · локально {res['local']}")
+        return 0 if res["status"] == "ok" else 1
+
     if a.json:
         print(json.dumps(res, ensure_ascii=False, indent=1))
     elif not a.quiet or res["status"] != "ok":
@@ -190,6 +196,53 @@ def main() -> int:
         if res["alert"] is not None:
             print(f"  тревога: {'доставлена' if res['alert'][0] else res['alert'][1]}")
     return 0 if res["ok"] else 1
+
+
+PUBLIC_STORE = "https://attest.rta.lat/store"
+LOCAL_STORE = "http://127.0.0.1:8185/store"
+
+
+def tunnel_state(public=check_http if False else None, local=None, code=None) -> dict:
+    """Кто виноват: origin (наш сервис) или туннель (слой Cloudflare).
+
+    29.11.2026: /store отдавал 502 три минуты, origin при этом был 200 — сторож этого не различал
+    и молчал, потому что смотрел только локальные цели.
+    """
+    fetch = code or http_code
+    pub = fetch(PUBLIC_STORE)
+    loc = fetch(LOCAL_STORE)
+    if loc == 200 and pub != 200:
+        return {"status": "tunnel", "public": pub, "local": loc,
+                "detail": f"origin 200, публично {pub} — виноват туннель, не сервис"}
+    if loc != 200 and pub != 200:
+        return {"status": "origin", "public": pub, "local": loc,
+                "detail": f"origin {loc}, публично {pub} — лёг сервис"}
+    return {"status": "ok", "public": pub, "local": loc}
+
+
+def cashier_once(state_path: Path = None, send=None) -> dict:
+    """Быстрая проверка кассы (раз в 2-3 минуты): алерт только на смену состояния."""
+    state_path = state_path or (ROOT / "data" / "cashier_watchdog.json")
+    st: dict = {}
+    try:
+        st = json.loads(state_path.read_text())
+    except (OSError, ValueError):
+        pass
+    res = tunnel_state()
+    previous = st.get("status")
+    alert = None
+    sender = send or (lambda text: alerts.post(text))
+    if res["status"] != "ok" and previous != res["status"]:
+        alert = sender(f"🔴 Касса: {res['status'].upper()} — {res['detail']}")
+    elif res["status"] == "ok" and previous in ("tunnel", "origin"):
+        alert = sender("🟢 Касса снова отвечает публично (200)")
+    st.update({"status": res["status"], "checked_at": int(time.time()), **res})
+    try:
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        state_path.write_text(json.dumps(st, ensure_ascii=False))
+    except OSError:
+        pass
+    return {**res, "alert": alert}
 
 
 if __name__ == "__main__":

@@ -127,3 +127,41 @@ def test_foreign_host_failure_is_still_a_problem(monkeypatch):
     ok, detail = pw.site_guard_ok(guard=_Guard([{"url": "https://client.example"}], (False, 503, "down")),
                                   own_healthy=lambda host: True)
     assert not ok and "client.example" in detail
+
+
+def test_tunnel_is_distinguished_from_origin():
+    """29.11.2026: origin 200 + публично 502 — это туннель, а не сервис."""
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("pw_tunnel", root / "scripts" / "products_watchdog.py")
+    pw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pw)
+
+    def fetch(mapping):
+        return lambda url: mapping[url]
+
+    pub, loc = pw.PUBLIC_STORE, pw.LOCAL_STORE
+    assert pw.tunnel_state(code=fetch({pub: 502, loc: 200}))["status"] == "tunnel"
+    assert pw.tunnel_state(code=fetch({pub: 502, loc: 502}))["status"] == "origin"
+    assert pw.tunnel_state(code=fetch({pub: 200, loc: 200}))["status"] == "ok"
+
+
+def test_cashier_alerts_only_on_change(tmp_path):
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("pw_cash", root / "scripts" / "products_watchdog.py")
+    pw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pw)
+
+    alerts_sent: list[str] = []
+    state = tmp_path / "cashier.json"
+    real = pw.tunnel_state
+    pw.tunnel_state = lambda: {"status": "tunnel", "public": 502, "local": 200, "detail": "x"}
+    pw.cashier_once(state, send=alerts_sent.append)
+    pw.cashier_once(state, send=alerts_sent.append)
+    assert len(alerts_sent) == 1, "повторный тик не должен повторять алерт"
+    pw.tunnel_state = real

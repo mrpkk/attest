@@ -1,0 +1,10 @@
+[Unit]
+Description=attest — касса и туннель каждые 2 минуты
+
+[Timer]
+# 29.11.2026: OnUnitActiveSec без триггера не повторяется — нужен отсчёт от завершения
+OnBootSec=1min
+OnUnitInactiveSec=2min
+
+[Install]
+WantedBy=timers.target
