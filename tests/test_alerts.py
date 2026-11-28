@@ -448,7 +448,9 @@ def test_webhook_payload_is_escaped(tmp_path):
         srv.shutdown()
 
 
-def test_status_reports_last_successful_delivery(tmp_path):
+def test_status_reports_last_successful_delivery(tmp_path, monkeypatch):
+    # состояние доставки теперь на диске: изолируем файл, иначе тест читает реальный
+    monkeypatch.setattr(alerts, "ALERT_STATE", Path(tmp_path / "alerts.json"))
     alerts.reset()
     assert alerts.status()["last_ok_at"] is None
     alerts._state["last_ok_at"] = 1_700_000_000.0
@@ -456,3 +458,20 @@ def test_status_reports_last_successful_delivery(tmp_path):
     assert st["last_ok_at"] == 1_700_000_000.0
     assert st["last_ok_age_s"] is not None
     alerts.reset()
+
+
+def test_delivery_state_survives_restart(tmp_path, monkeypatch):
+    """29.11.2026: last_ok_at жил в памяти и после рестарта выглядел как «никогда не доставляли»."""
+    from pathlib import Path
+
+    state = tmp_path / "alerts.json"
+    monkeypatch.setattr(alerts, "ALERT_STATE", Path(state))
+    alerts.reset()
+    alerts._mark_delivered()
+    assert state.is_file()
+
+    # имитация рестарта: память обнулилась, файл остался
+    alerts._state["last_ok_at"] = 0.0
+    st = alerts.status()
+    assert st["last_ok_at"] is not None, "после рестарта состояние потерялось"
+    assert st["last_ok_age_s"] is not None

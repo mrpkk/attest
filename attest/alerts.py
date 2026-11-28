@@ -27,7 +27,7 @@ log = logging.getLogger("attest.alerts")
 ENV_KEY = "ATTEST_SLACK_WEBHOOK"
 ERROR_WINDOW_SECONDS = 300.0
 ERROR_THRESHOLD = 5
-_state = {"sent_at": 0.0, "errors": [], "down_sent_at": 0.0}
+_state = {"sent_at": 0.0, "errors": [], "down_sent_at": 0.0, "last_ok_at": 0.0}
 
 
 def _env_value(key: str) -> str:
@@ -106,7 +106,7 @@ def post(text: str, url: str | None = None, timeout: int = 10,
     if not target:
         ok, why = _post_telegram(text)
         if ok:
-            _state["last_ok_at"] = time.time()
+            _mark_delivered()
         log.warning("alert без webhook, отправлен в Telegram: %s (доставлено=%s %s)",
                     text[:160], ok, why)
         return ok, ("" if ok else why)
@@ -119,7 +119,7 @@ def post(text: str, url: str | None = None, timeout: int = 10,
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 if 200 <= resp.status < 300:
-                    _state["last_ok_at"] = time.time()
+                    _mark_delivered()
                     return True, ""
                 reason = f"http_{resp.status}"
         except urllib.error.HTTPError as exc:
@@ -208,9 +208,9 @@ def status() -> dict:
     return {"webhook_configured": webhook_configured(),
             "last_error_alert_at": _state["sent_at"] or None,
             "last_down_alert_at": _state["down_sent_at"] or None,
-            "last_ok_at": _state.get("last_ok_at") or None,
-            "last_ok_age_s": round(time.time() - _state["last_ok_at"], 1)
-            if _state.get("last_ok_at") else None}
+            "last_ok_at": (_state.get("last_ok_at") or _load_delivery_state()) or None,
+            "last_ok_age_s": round(time.time() - (_state.get("last_ok_at") or _load_delivery_state()), 1)
+            if (_state.get("last_ok_at") or _load_delivery_state()) else None}
 
 
 def reset() -> None:
@@ -237,6 +237,31 @@ def _main(argv: list[str] | None = None) -> int:
         print(_json.dumps({"delivered": ok, "detail": why or "ok"}, ensure_ascii=False))
         return 0 if ok else 1
     return 0
+
+
+ALERT_STATE = Path(os.environ.get("ATTEST_ALERT_STATE")
+                   or (Path.home() / ".local" / "state" / "attest-alerts.json"))
+
+
+def _load_delivery_state() -> float:
+    try:
+        data = json.loads(ALERT_STATE.read_text())
+        return float(data.get("last_ok_at") or 0.0)
+    except (OSError, ValueError, TypeError):
+        return 0.0
+
+
+def _save_delivery_state(ts: float) -> None:
+    try:
+        ALERT_STATE.parent.mkdir(parents=True, exist_ok=True)
+        ALERT_STATE.write_text(json.dumps({"last_ok_at": ts}))
+    except OSError:
+        pass
+
+
+def _mark_delivered() -> None:
+    _state["last_ok_at"] = time.time()
+    _save_delivery_state(_state["last_ok_at"])
 
 
 if __name__ == "__main__":
