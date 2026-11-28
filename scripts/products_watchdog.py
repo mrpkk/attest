@@ -220,7 +220,22 @@ def tunnel_state(public=check_http if False else None, local=None, code=None) ->
     return {"status": "ok", "public": pub, "local": loc}
 
 
-def cashier_once(state_path: Path = None, send=None) -> dict:
+def heal_tunnel(restart=None, probe=None) -> dict:
+    """Origin 200, публично 502 — это застрявший туннель: перезапуск поднимает за секунды.
+
+    29.11.2026: cloudflared держал в памяти старую конфигурацию (ingressRule=28 → мёртвый 8180),
+    и витрина отдавала 502, пока я не перезапустил вручную. Касса должна лечить это сама.
+    """
+    restart = restart or (lambda: subprocess.run(
+        ["systemctl", "--user", "restart", "rta-tunnel.service"],
+        capture_output=True, text=True, timeout=60))
+    probe = probe or tunnel_state
+    restart()
+    time.sleep(8)
+    return probe()
+
+
+def cashier_once(state_path: Path = None, send=None, heal=None) -> dict:
     """Быстрая проверка кассы (раз в 2-3 минуты): алерт только на смену состояния."""
     state_path = state_path or (ROOT / "data" / "cashier_watchdog.json")
     st: dict = {}
@@ -229,10 +244,17 @@ def cashier_once(state_path: Path = None, send=None) -> dict:
     except (OSError, ValueError):
         pass
     res = tunnel_state()
+    # 29.11.2026: сначала лечим застрявший туннель, и только если не помогло — тревога.
+    if res["status"] == "tunnel":
+        after = (heal or heal_tunnel)()
+        if after.get("status") == "ok":
+            res = {**after, "healed": True}
     previous = st.get("status")
     alert = None
     sender = send or (lambda text: alerts.post(text))
-    if res["status"] != "ok" and previous != res["status"]:
+    if res.get("healed") and previous != "ok":
+        alert = sender(f"🟢 Касса: туннель перезапущен сам — {res['detail']}")
+    elif res["status"] != "ok" and previous != res["status"]:
         alert = sender(f"🔴 Касса: {res['status'].upper()} — {res['detail']}")
     elif res["status"] == "ok" and previous in ("tunnel", "origin"):
         alert = sender("🟢 Касса снова отвечает публично (200)")

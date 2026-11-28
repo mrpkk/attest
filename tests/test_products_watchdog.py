@@ -161,7 +161,48 @@ def test_cashier_alerts_only_on_change(tmp_path):
     state = tmp_path / "cashier.json"
     real = pw.tunnel_state
     pw.tunnel_state = lambda: {"status": "tunnel", "public": 502, "local": 200, "detail": "x"}
-    pw.cashier_once(state, send=alerts_sent.append)
-    pw.cashier_once(state, send=alerts_sent.append)
+    stuck = {"status": "tunnel", "public": 502, "local": 200, "detail": "x"}
+    pw.cashier_once(state, send=alerts_sent.append, heal=lambda: stuck)
+    pw.cashier_once(state, send=alerts_sent.append, heal=lambda: stuck)
     assert len(alerts_sent) == 1, "повторный тик не должен повторять алерт"
     pw.tunnel_state = real
+
+
+def test_cashier_heals_stuck_tunnel_without_alarm(tmp_path):
+    """29.11.2026: публичный /store отдавал 502 при живом origin — туннель с устаревшей конфигурацией.
+
+    Такой случай надо лечить, а не только будить человека: перезапуск занимает секунды.
+    """
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("pw_heal", root / "scripts" / "products_watchdog.py")
+    pw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pw)
+
+    sent: list[str] = []
+    state = tmp_path / "cashier.json"
+    pw.tunnel_state = lambda: {"status": "tunnel", "public": 502, "local": 200, "detail": "origin 200, публично 502"}
+    res = pw.cashier_once(state, send=sent.append,
+                          heal=lambda: {"status": "ok", "public": 200, "local": 200, "detail": "публично 200"})
+    assert res["status"] == "ok" and res["healed"] is True
+    assert sent and "перезапущен сам" in sent[0], "без тревоги человек не узнает о самолечении"
+
+
+def test_cashier_alerts_when_healing_fails(tmp_path):
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("pw_heal_fail", root / "scripts" / "products_watchdog.py")
+    pw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pw)
+
+    sent: list[str] = []
+    state = tmp_path / "cashier.json"
+    stuck = {"status": "tunnel", "public": 502, "local": 200, "detail": "origin 200, публично 502"}
+    pw.tunnel_state = lambda: stuck
+    res = pw.cashier_once(state, send=sent.append, heal=lambda: stuck)
+    assert res["status"] == "tunnel"
+    assert sent and "🔴" in sent[0] and "TUNNEL" in sent[0].upper()
