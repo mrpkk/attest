@@ -786,6 +786,13 @@ def scan_docs_page(limit: int = 5) -> str:
 
     rows = "\n".join(f"<tr><td>{c['title']}</td><td>{c['means']}</td></tr>" for c in CHECKS)
     body = (SCAN_DOCS_BODY.replace("__FREE_LIMIT__", str(limit)).replace("__CHECK_ROWS__", rows))
+    # 28.11.2026: FAQ была только в JSON-LD, на странице вопросов не было — это cloaking:
+    # структурированные данные обещали Q&A, которых пользователь не видит. Теперь один источник.
+    import html as _html
+    faq = ["<h2 id=\"faq\">FAQ</h2>"]
+    faq += [f"<details><summary>{_html.escape(q)}</summary>"
+            f"<p>{_html.escape(a)}</p></details>" for q, a in SCAN_FAQ]
+    body = body + "\n" + "\n".join(faq)
     return _shell("Free scan — what is checked, limits, what it does not do",
                   "How the attest free spend scan works: checks, 200 KB and one business day limits, "
                   "a synthetic reply example, and what the scan explicitly does not do.",

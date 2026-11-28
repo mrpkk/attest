@@ -126,3 +126,19 @@ def test_llms_install_is_served_and_points_to_scan():
     assert "llms-install.md" in MANIFEST_FILES, "сервис снова не отдаёт инструкцию установки"
     text = (root / "llms-install.md").read_text(encoding="utf-8")
     assert "https://attest.rta.lat/scan" in text, "в инструкции нет шага «сначала бесплатный скан»"
+
+
+def test_faq_is_visible_not_only_in_jsonld():
+    """Cloaking: вопросы из FAQPage JSON-LD обязаны быть на странице текстом (28.11.2026)."""
+    import json
+    import re
+
+    from attest.product_pages import scan_docs_page, scan_faq_jsonld
+
+    html = scan_docs_page(5)
+    questions = [q["name"] for q in json.loads(scan_faq_jsonld())["mainEntity"]]
+    assert questions, "FAQ-схема пустая"
+    visible = re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>", " ", html, flags=re.S))
+    visible = re.sub(r"\s+", " ", visible)
+    for q in questions:
+        assert q in visible, f"вопрос есть в JSON-LD, но не на странице: {q[:60]}"
