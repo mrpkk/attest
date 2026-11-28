@@ -63,3 +63,14 @@ def test_404_body_has_code_and_keeps_path():
 
     src = (ROOT / "attest" / "service.py").read_text(encoding="utf-8")
     assert '"NOT_FOUND"' in src and 'not_found["path"] = path' in src
+
+
+def test_verify_missing_artifact_uses_documented_contract():
+    """Живой /verify отдавал плоский {"error": ...}, а страница обещает code/retryable/hint."""
+    import inspect
+
+    from attest import service
+
+    src = inspect.getsource(service)
+    assert 'ARTIFACT_REQUIRED' in src, "ошибка /verify не использует контракт"
+    assert '{"error": "field \\"artifact\\" is required"}' not in src, "плоское тело вернулось"

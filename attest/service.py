@@ -2214,12 +2214,16 @@ class AttestHandler(BaseHTTPRequestHandler):
         try:
             payload = self._read_json()
         except ValueError as exc:
-            self._send_json(400, {"error": f"bad request: {exc}"})
+            self._send_json(400, self._err_body("INVALID_JSON", f"bad request: {exc}",
+                                                hint="тело должно быть JSON-объектом"))
             return
         if payload is None:
             return
         if "artifact" not in payload:
-            self._send_json(400, {"error": "field \"artifact\" is required"})
+            # 28.11.2026: тело было плоским {"error": "..."}, хотя /docs/api обещает
+            # code/message-хинт/retryable — клиент не мог отличить «исправь запрос» от «повтори».
+            self._send_json(400, self._err_body("ARTIFACT_REQUIRED", "field \"artifact\" is required",
+                                                hint="передайте artifact: объект, массив или строку"))
             return
         source = payload.get("source")
         source = source if isinstance(source, str) and source.strip() else "unknown"
