@@ -2417,3 +2417,22 @@ docs.stripe.com «idempotency» — 200 (счётчики должны совп�
 - Чтобы включить именно Slack: добавить `ATTEST_SLACK_WEBHOOK=https://hooks.slack.com/services/...`
   в `~/.env` — `post()` сам предпочтёт webhook и оставит Telegram как резерв (это уже покрыто тестом
   `test_webhook_wins_when_configured`).
+
+## 28.11.2026 — /docs/scan: нашёл, что прод отдавал старую сборку, и починил
+
+**Проблема.** Страница в репозитории (`product_pages.scan_docs_page`) содержит блоки
+«What is checked», «Limits, exactly», «Example of what a reply looks like», «What the scan does not do»,
+плюс сводки на हिन्दी и по-русски. А живой `https://attest.rta.lat/docs/scan` отдавал другую страницу:
+заголовки «What a scan of an MCP server looks like», «Example result», «Limits», «FAQ…» — то есть
+**процесс работал со старым кодом** (файл `product_pages.py` от 26.11 06:07, сервис не перезапускали).
+
+**Что сделал.**
+1. `systemctl --user restart attest.service` → локально `127.0.0.1:8185/docs/scan` сразу отдал новую
+   страницу (`What is checked`, `Limits, exactly`, …), 200 и 11 716 байт.
+2. Проверил публичный домен: **HTTP 200**, блоки на месте (кэш отдал новый HTML после перезапуска).
+3. Добавил `scripts/smoke_docs_scan.py` — смоук именно на расхождение «репозиторий vs прод»:
+   тянет `/docs/scan`, проверяет 200 и все четыре блока. Сейчас: `ok: страница живая и той же сборки`.
+   Юнит-тесты такое не ловят (они видят код, а не процесс).
+
+**Проверки.** `tests/test_scan_docs_page.py` — 11 passed (блоки, лимит из `FREE_DAILY_LIMIT`,
+проверки из `free_scan.CHECKS`, sitemap и ссылка со `/scan`).
