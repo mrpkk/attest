@@ -2533,3 +2533,28 @@ viewport на месте и нет фиксированной ширины; `tes
 
 **Прогон:** **1099 passed, 5 skipped** за 15 с (было 1094). Живые точки: `/health` **200**, `/scan` **200**,
 `/pay/card?product=site-guard-year` **200**.
+
+## 28.11.2026 — /scan в манифестах: нашёл, что llms-install.md отдавал 404
+
+**Проверяемый пункт 1: где /scan уже был.** Живой `sitemap.xml` содержит `<loc>…/scan</loc>` (1 шт.),
+`llms.txt` — 2 строки со ссылкой, `README.md` — 8 упоминаний, `server.json`/`server-card.json` — по 1.
+То есть в карте и в llms всё уже было, дублировать не стал.
+
+**Проверяемый пункт 2: где не было — и это дороже.** `llms-install.md` (инструкция, которую читает агент
+при установке) не упоминал `/scan` вовсе, а главное — файл **не отдавался сервисом**: публичный
+`https://attest.rta.lat/llms-install.md` → **404**, потому что его не было в `MANIFEST_FILES`
+(там `llms.txt`, `SKILL.md`, `openapi.json`, verification-файл). Инструкция лежала в репозитории и была
+невидима снаружи.
+- Добавил `llms-install.md` в `MANIFEST_FILES` + MIME `text/markdown`.
+- Перезапустил сервис: локально `/llms-install.md` → **200**, публично → **200**, ссылка на
+  `https://attest.rta.lat/scan` внутри есть (проверено `grep`).
+
+**Проверяемый пункт 3: первый шаг для агента стал сканом.** В инструкцию добавлен раздел «First run:
+scan one of your MCP servers (free, no key)» — `tools/list`, затем `/scan`, затем `/docs/scan`. Раньше
+агент читал «как установить» и не получал бесплатного действия.
+
+**glama.json не трогал.** Там только `maintainers` и `$schema`; Glama собирает карточку сам из MCP-сервера,
+и вписать туда «/scan» руками значило бы выдумать поле. Каталог получает возможности из `tools/list`.
+
+**Тесты:** +1 (`test_llms_install_is_served_and_points_to_scan`: файл обязан быть в `MANIFEST_FILES` и
+содержать ссылку на `/scan`) → **1100 passed, 5 skipped**. Смоук `/docs/scan` — ok.

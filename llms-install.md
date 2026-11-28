@@ -73,3 +73,15 @@ curl -s -X POST https://attest.rta.lat/mcp \
 
 Подписку кладут в заголовок `X-ATTEST-ENTITLEMENT`, оплату вызова — в
 `PAYMENT-SIGNATURE` (v2) или `X-PAYMENT` (v1).
+
+## First run: scan one of your MCP servers (free, no key)
+
+```bash
+curl -s -X POST https://attest.rta.lat/mcp \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Then open <https://attest.rta.lat/scan> — paste the server URL, get findings in 30 seconds.
+What is checked, the limits and what the scan does **not** do: <https://attest.rta.lat/docs/scan>.
+

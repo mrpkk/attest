@@ -114,3 +114,15 @@ def test_sitemap_has_lastmod_for_every_url():
     mods = re.findall(r"<lastmod>(\d{4}-\d{2}-\d{2})</lastmod>", xml)
     assert len(locs) == len(mods) >= 20, "не у каждой страницы есть lastmod"
     assert all(m >= "2026-01-01" for m in mods)
+
+
+def test_llms_install_is_served_and_points_to_scan():
+    """Манифест существует, но не отдавался (404) — агент его не видел; и в нём не было /scan."""
+    from pathlib import Path
+
+    from attest.service import MANIFEST_FILES
+
+    root = Path(__file__).resolve().parents[1]
+    assert "llms-install.md" in MANIFEST_FILES, "сервис снова не отдаёт инструкцию установки"
+    text = (root / "llms-install.md").read_text(encoding="utf-8")
+    assert "https://attest.rta.lat/scan" in text, "в инструкции нет шага «сначала бесплатный скан»"
