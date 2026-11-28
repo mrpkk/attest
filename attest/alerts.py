@@ -87,6 +87,14 @@ def _transient(reason: str) -> bool:
     return True
 
 
+def slack_escape(text: str) -> str:
+    """Slack/Mattermost трактуют <, > и & как разметку: без экранирования текст алерта ломается.
+
+    Порядок важен: сначала &, иначе получим &amp;lt; из уже экранированного <.
+    """
+    return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
 def post(text: str, url: str | None = None, timeout: int = 10,
          attempts: int = 2, retry_delay: float = 2.0) -> tuple[bool, str]:
     """Отправить сообщение. (доставлено, причина отказа) — без исключений наружу.
@@ -97,10 +105,12 @@ def post(text: str, url: str | None = None, timeout: int = 10,
     target = url or _env_value(ENV_KEY)
     if not target:
         ok, why = _post_telegram(text)
+        if ok:
+            _state["last_ok_at"] = time.time()
         log.warning("alert без webhook, отправлен в Telegram: %s (доставлено=%s %s)",
                     text[:160], ok, why)
         return ok, ("" if ok else why)
-    payload = json.dumps({"text": text[:1900]}).encode("utf-8")
+    payload = json.dumps({"text": slack_escape(text[:1900])}).encode("utf-8")
     req = urllib.request.Request(
         target, data=payload, method="POST",
         headers={"Content-Type": "application/json", "User-Agent": "attest-alerts/1"})
@@ -109,6 +119,7 @@ def post(text: str, url: str | None = None, timeout: int = 10,
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 if 200 <= resp.status < 300:
+                    _state["last_ok_at"] = time.time()
                     return True, ""
                 reason = f"http_{resp.status}"
         except urllib.error.HTTPError as exc:
@@ -196,12 +207,16 @@ def status() -> dict:
     """Что видно снаружи: настроен ли канал и когда последний раз что-то уходило."""
     return {"webhook_configured": webhook_configured(),
             "last_error_alert_at": _state["sent_at"] or None,
-            "last_down_alert_at": _state["down_sent_at"] or None}
+            "last_down_alert_at": _state["down_sent_at"] or None,
+            "last_ok_at": _state.get("last_ok_at") or None,
+            "last_ok_age_s": round(time.time() - _state["last_ok_at"], 1)
+            if _state.get("last_ok_at") else None}
 
 
 def reset() -> None:
     """Сбросить состояние (для тестов и для нового окна)."""
     _state["sent_at"] = 0.0
+    _state["last_ok_at"] = 0.0
     _state["down_sent_at"] = 0.0
     _state["errors"] = []
 

@@ -409,3 +409,50 @@ def test_real_http_delivery_to_local_receiver(tmp_path):
         assert received and received[0]["text"] == "attest: тест доставки"
     finally:
         srv.shutdown()
+
+
+def test_slack_escaping_order_and_marks():
+    """Slack ломает текст без экранирования < > & — и порядок важен (& первым)."""
+    assert alerts.slack_escape("<script>&") == "&lt;script&gt;&amp;"
+    assert alerts.slack_escape("a &amp; b") == "a &amp;amp; b"
+
+
+def test_webhook_payload_is_escaped(tmp_path):
+    """Реальный приёмник должен получить уже экранированный текст, а не сырой HTML."""
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    seen: list[dict] = []
+
+    class Receiver(BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            seen.append(json.loads(body or b"{}"))
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, *_):
+            return
+
+    srv = HTTPServer(("127.0.0.1", 0), Receiver)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        ok, why = alerts.post("attest: <b>упал</b> & молчит",
+                              url=f"http://127.0.0.1:{srv.server_port}/hook")
+        assert ok, why
+        text = seen[0]["text"]
+        assert "&lt;b&gt;" in text and "&amp;" in text
+        assert "<b>" not in text
+    finally:
+        srv.shutdown()
+
+
+def test_status_reports_last_successful_delivery(tmp_path):
+    alerts.reset()
+    assert alerts.status()["last_ok_at"] is None
+    alerts._state["last_ok_at"] = 1_700_000_000.0
+    st = alerts.status()
+    assert st["last_ok_at"] == 1_700_000_000.0
+    assert st["last_ok_age_s"] is not None
+    alerts.reset()
