@@ -23,3 +23,23 @@ def test_status_page_promises_match_the_checker():
     text = data_rescue_status_path().read_text(encoding="utf-8")
     assert "data-rescue" in text.lower() or "Data Rescue" in text
     assert len(text) > 500
+
+
+def test_demo_page_route_exists():
+    """Пример результата должен открываться рядом со статусом, а не лежать в репозитории."""
+    import inspect
+
+    from attest import service
+
+    src = inspect.getsource(service)
+    assert "/data-rescue/demo" in src and "DATA_RESCUE_DEMO" in src
+
+
+def test_demo_file_is_real_html():
+    from pathlib import Path
+
+    demo = Path("/media/Sruti/iamthat/work/sales/data-rescue/toolkit/demo/before_after.html")
+    if not demo.is_file():
+        import pytest
+        pytest.skip("демо-файл отсутствует на этой машине")
+    assert demo.read_text(encoding="utf-8", errors="ignore").lstrip().lower().startswith("<!doctype")

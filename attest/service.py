@@ -1036,6 +1036,7 @@ def resolve_manifest(name: str) -> Path | None:
 
 #: Статус набора data-rescue: единственный источник — public/status.html в его репозитории.
 #: Копию не держим (иначе две правды), путь можно переопределить через DATA_RESCUE_STATUS.
+DATA_RESCUE_DEMO_DEFAULT = Path("/media/Sruti/iamthat/work/sales/data-rescue/toolkit/demo/before_after.html")
 DATA_RESCUE_STATUS_DEFAULT = Path("/media/Sruti/iamthat/work/sales/data-rescue/toolkit/public/status.html")
 
 
@@ -1995,6 +1996,8 @@ class AttestHandler(BaseHTTPRequestHandler):
                 return
             proof["head"] = log.head(key).__dict__
             self._send_json(200, proof)
+        elif path.rstrip("/").endswith("/data-rescue/demo"):
+            self._serve_file(DATA_RESCUE_DEMO_DEFAULT, "DATA_RESCUE_DEMO")
         elif path.rstrip("/") in ("/offer", "/oferta", "/terms"):
             from .offer_page import page as offer_html
             body = offer_html().encode("utf-8")
@@ -3470,6 +3473,22 @@ document.getElementById('go').onclick = async () => {{
         self.end_headers()
         self.wfile.write(body)
 
+
+    def _serve_file(self, default: Path, env_key: str, mime: str = "text/html; charset=utf-8") -> None:
+        """Отдать файл из репозитория набора как есть; путь переопределяется переменной окружения."""
+        path = Path(os.environ.get(env_key) or default)
+        try:
+            body = path.read_bytes()
+        except OSError:
+            self._send_json(503, self._err_body("FILE_UNAVAILABLE", f"{path.name} is not readable",
+                                                hint=f"проверьте {env_key} или наличие файла"))
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "public, max-age=300")
+        self.end_headers()
+        self.wfile.write(body)
 
     def _serve_data_rescue_status(self) -> None:
         """Отдаём статус набора data-rescue как есть: файл — источник правды, не копия."""
