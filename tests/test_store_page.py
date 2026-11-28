@@ -119,3 +119,25 @@ def test_no_fixed_width_that_can_overflow_a_phone():
     html = store_page()
     bad = [w for w in re.findall(r"(?:^|[;{ ])width:(\d{3,})px", html) if int(w) > 360]
     assert not bad, f"фиксированные ширины: {bad}"
+
+
+def test_funnel_exposes_channel_breakdown():
+    """Источник визита считался в памяти, но /api/funnel его не отдавал (28.11.2026)."""
+    import inspect
+
+    from attest import service
+
+    src = inspect.getsource(service)
+    assert "views_by_channel" in src, "каналы не отдаются наружу — непонятно, что приносит трафик"
+
+
+def test_scan_and_store_views_are_counted():
+    """Верх воронки по продукту обязан считаться: /scan и /store раньше выпадали из учёта."""
+    import inspect
+
+    from attest import service
+
+    src = inspect.getsource(service)
+    counted = src.split('if path in (')[1].split('):')[0]
+    for page in ('"/scan"', '"/store"', '"/docs/scan"'):
+        assert page in counted, f"{page} не считается в показах"

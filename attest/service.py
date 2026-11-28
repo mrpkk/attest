@@ -1614,7 +1614,9 @@ class AttestHandler(BaseHTTPRequestHandler):
         path = route_path(self.path)
         # Показ страницы — верх воронки. Считаем ДО обработчиков: они
         # возвращают управление и до этой точки дело не доходит.
-        if path in ("/", "/demo", "/pricing", "/article", "/free-scan"):
+        # 28.11.2026: /scan и /store не считались вовсе — верх воронки по самому продукту
+        # оставался невидимым, а 11к «direct» приходили с главной.
+        if path in ("/", "/demo", "/pricing", "/article", "/free-scan", "/scan", "/store", "/docs/scan"):
             METRICS.view(channel_of(self.path, self.headers.get("Referer")),
                          agent=self.headers.get("User-Agent"))
             METRICS.save()
@@ -1629,6 +1631,9 @@ class AttestHandler(BaseHTTPRequestHandler):
                 "pay_attempts": snap["pay_attempts"],
                 "paid_actions": snap["successful_paid_actions"],
                 "paywall_hits": snap["paywall_hits"],
+                # 28.11.2026: данные по каналам собирались, но наружу не отдавались — нельзя было
+                # понять, какой ref реально приносит людей. Отдаём как есть, вместе с «direct».
+                "views_by_channel": snap["listing_views"],
             })
             return
         if path == "/pay":
