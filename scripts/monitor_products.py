@@ -26,6 +26,7 @@ PRODUCTS = (
     ("Sheet Doctor", "{nip}/pay/card?product=sheet-doctor"),
     ("Doc Answer Box", "{nip}/pay/card?product=doc-answer-box"),
     ("Founding audit", "{nip}/pay/card?product=agent-spend-audit-founding"),
+    ("Channel Vault", "{nip}/pay/card?product=channel-vault-export"),
 )
 
 
@@ -35,6 +36,8 @@ EXPECTED_PRICE = {
     "Site Guard": "49 USD",
     "Sheet Doctor": "19 USD",
     "Doc Answer Box": "49 USD",
+    "Founding audit": "19 USD",
+    "Channel Vault": "19 USD",
 }
 
 

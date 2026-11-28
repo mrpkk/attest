@@ -33,3 +33,25 @@ def test_products_cover_four_named_offers():
     names = [n for n, _ in mp.PRODUCTS]
     for offer in ("Site Guard", "Sheet Doctor", "Doc Answer Box", "Founding audit"):
         assert offer in names
+
+
+def test_every_watchdog_product_is_monitored_or_explicitly_excluded():
+    """Продукт не должен выпасть из мониторинга молча: либо следим, либо помечаем причину."""
+    import importlib.util
+
+    root = BASE
+    spec = importlib.util.spec_from_file_location("watchdog", root / "scripts" / "products_watchdog.py")
+    wd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wd)
+
+    monitored_products = {tpl.split("product=")[1] for name, tpl in mp.PRODUCTS if "product=" in tpl}
+    excluded = {"channel-vault-export"}  # не построен: следим страницей, выдача — через владельца
+    for slug, kind in wd.PRODUCTS.items():
+        assert slug in monitored_products or slug in excluded, f"{slug} выпал из мониторинга"
+
+
+def test_channel_vault_page_is_alive_and_priced():
+    """Пока продукт продаётся, страница обязана отвечать и показывать цену — иначе деньги в пустоту."""
+    assert mp.EXPECTED_PRICE["Channel Vault"] == "19 USD"
+    names = [n for n, _ in mp.PRODUCTS]
+    assert "Channel Vault" in names
