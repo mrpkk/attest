@@ -1991,6 +1991,15 @@ class AttestHandler(BaseHTTPRequestHandler):
                 return
             proof["head"] = log.head(key).__dict__
             self._send_json(200, proof)
+        elif path.rstrip("/") in ("/offer", "/oferta", "/terms"):
+            from .offer_page import page as offer_html
+            body = offer_html().encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "public, max-age=60")
+            self.end_headers()
+            self.wfile.write(body)
         elif path.rstrip("/").endswith("/data-rescue/status"):
             self._serve_data_rescue_status()
         elif path.lstrip("/") in MANIFEST_FILES:
