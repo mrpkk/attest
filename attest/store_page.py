@@ -28,6 +28,9 @@ def _card(group, title, price, note, href, cta, old="", badge=""):
 </article>"""
 
 
+from .scan import FREE_FINDINGS
+
+
 def _tests_count() -> int:
     """Сколько автотестов в репозитории — доказательство, а не эпитет «протестировано»."""
     try:
@@ -45,7 +48,9 @@ def store_page() -> str:
              f"<code>/scan</code> · no external scripts or fonts" if n else
              "live <code>/health</code> and <code>/scan</code> · no external scripts or fonts")
     cards = "\n".join([
-        _card("agent", "Free scan", "$0", "One MCP server, three findings. No account, no card.",
+        # 29.11.2026: «three findings» стояло руками и могло разойтись с кодом — берём из констант.
+        _card("agent", "Free scan", "$0",
+              f"One MCP server, {FREE_FINDINGS} findings. No account, no card.",
               "/scan", "Scan now", badge="Start here"),
         _card("agent", "Founding audit", "$19", "One month of agent logs, one line of evidence per finding. "
               "First 10 teams. Nothing found — no fee.",

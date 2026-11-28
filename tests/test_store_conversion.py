@@ -48,3 +48,13 @@ def test_title_names_the_search_intent():
     title = html.split("<title>")[1].split("</title>")[0].lower()
     assert "mcp" in title and "scan" in title, f"заголовок без поискового смысла: {title}"
     assert "attest" in title or "rta" in title, "бренд в заголовке потерян"
+
+
+def test_free_scan_offer_uses_the_same_number_as_the_scanner():
+    """29.11.2026: «three findings» стояло на витрине руками, хотя в коде число задаёт FREE_FINDINGS."""
+    from attest.scan import FREE_FINDINGS
+    from attest.store_page import store_page
+
+    html = store_page()
+    assert f"{FREE_FINDINGS} findings" in html
+    assert "three findings" not in html, "словом писать нельзя: разойдётся при смене лимита"
