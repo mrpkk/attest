@@ -84,3 +84,26 @@ def test_funnel_names_the_402_metric_honestly():
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_free_scans_are_broken_down_by_channel():
+    """Просмотры считались по каналам, а сканы — только суммой; вопрос «какой ref даёт живых» был без ответа."""
+    import json
+    import threading
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    from attest.service import AttestHandler
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), AttestHandler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{srv.server_address[1]}/api/funnel", timeout=15) as r:
+            data = json.loads(r.read().decode())
+        assert "free_checks_by_channel" in data
+        assert isinstance(data["free_checks_by_channel"], dict)
+        # инвариант: сумма по каналам равна общему числу бесплатных проверок (не «сканов страницы»)
+        assert sum(data["free_checks_by_channel"].values()) == data["checks_free"]
+    finally:
+        srv.shutdown()
+        srv.server_close()

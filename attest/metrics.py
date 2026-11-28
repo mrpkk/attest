@@ -414,6 +414,11 @@ class Metrics:
                 "listing_views_total": sum(self.views.values()),
                 "checks_total": free + paid,
                 "checks_free": free,
+                # 29.11.2026: просмотры считались по каналам, а сами сканы — только суммой. Без этого
+                # нельзя ответить «какой ref даёт живых», хотя данные уже лежали в self.checks.
+                "checks_free_by_channel": {
+                    k.rsplit(":", 1)[0]: int(v) for k, v in sorted(self.checks.items())
+                    if k.endswith(":free")},
                 "checks_paid": paid,
                 "successful_paid_actions": sum(self.paid.values()),
                 "revenue_atoms": self.revenue_atoms,

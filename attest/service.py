@@ -1636,6 +1636,9 @@ class AttestHandler(BaseHTTPRequestHandler):
                 # решения не строились на двусмысленной метрике.
                 "paywall_hits": snap["paywall_hits"],
                 "api_402_responses": snap["paywall_hits"],
+                # это бесплатные ПРОВЕРКИ (включая MCP-каталоги), а не сканы со страницы /scan
+                "free_checks_by_channel": snap.get("checks_free_by_channel", {}),
+                "checks_free": snap["checks_free"],
                 # 28.11.2026: данные по каналам собирались, но наружу не отдавались — нельзя было
                 # понять, какой ref реально приносит людей. Отдаём как есть, вместе с «direct».
                 "views_by_channel": snap["listing_views"],
