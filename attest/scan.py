@@ -19,6 +19,9 @@ from html import escape
 from urllib.parse import urlsplit
 
 TIMEOUT = 12
+#: 29.11.2026: страница и витрина обещали «three findings», а код отдавал четыре (findings[:4]).
+#: Один источник числа — эта константа.
+FREE_FINDINGS = 3
 UA = "attest-scan/0.1 (+https://attest.rta.lat/scan)"
 MONEY_WORDS = ("pay", "payment", "transfer", "send", "buy", "purchase", "swap",
                "bridge", "withdraw", "deposit", "spend", "charge", "invoice", "refund")
@@ -185,7 +188,7 @@ def analyze(tools: list[dict]) -> dict:
     score = min(100, high * 35 + (len(findings) - high) * 15)
     return {"tools": total, "annotated": annotated, "money_tools": money,
             "write_tools": write, "controls": has_control,
-            "findings": findings[:4], "score": score,
+            "findings": findings[:FREE_FINDINGS], "score": score,
             "verdict": "needs attention" if score >= 50 else "looks controlled"}
 
 
@@ -198,6 +201,11 @@ def scan(url: str) -> dict:
 
 
 def scan_page() -> str:
+    """Страница скана. Числа в тексте подставляются, чтобы обещание и код не расходились."""
+    return _scan_page_raw().replace("{FREE_FINDINGS}", str(FREE_FINDINGS))
+
+
+def _scan_page_raw() -> str:
     return """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MCP server scan — check tools, annotations and hidden instructions | attest</title>
@@ -271,7 +279,7 @@ call any tool — only the public list.</p>
 
 <h2>Limits</h2>
 <ul>
-<li>One server per scan, three findings; five free scans a day per address.</li>
+<li>One server per scan, {FREE_FINDINGS} findings; five free scans a day per address.</li>
 <li>The server must answer <code>tools/list</code> over HTTP. Stdio-only servers are not reachable
 from here.</li>
 <li>No account, no card, nothing stored about the server beyond counters.</li>

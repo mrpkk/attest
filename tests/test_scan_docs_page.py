@@ -142,3 +142,17 @@ def test_faq_is_visible_not_only_in_jsonld():
     visible = re.sub(r"\s+", " ", visible)
     for q in questions:
         assert q in visible, f"вопрос есть в JSON-LD, но не на странице: {q[:60]}"
+
+
+def test_findings_limit_is_one_number_in_code_and_copy():
+    """29.11.2026: страница обещала «three findings», код отдавал четыре (findings[:4])."""
+    from attest import scan
+    from attest.scan import FREE_FINDINGS
+
+    html = scan.scan_page()
+    assert "{FREE_FINDINGS}" not in html, "плейсхолдер утёк в HTML"
+    assert f"{FREE_FINDINGS} findings" in html, "текст расходится с константой"
+    src = (Path(__file__).resolve().parents[1] / "attest" / "scan.py").read_text(encoding="utf-8")
+    assert "findings[:FREE_FINDINGS]" in src, "срез находок не использует константу"
+    code = "\n".join(line for line in src.splitlines() if not line.lstrip().startswith("#"))
+    assert "findings[:4]" not in code
