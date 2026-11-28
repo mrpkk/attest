@@ -89,7 +89,7 @@ def store_page() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agent tools — prove what your agent bought | RTA</title>
+<title>MCP server scan and agent spend receipts — attest</title>
 <meta name="description" content="Scan any MCP server in 30 seconds. See what your agent can spend, write or delete — and whether anything stops it. Free scan, $19 founding audit, USDC or card.">
 <meta property="og:title" content="Your agent moves money. Can you prove what it bought?">
 <meta property="og:description" content="Free MCP scan, $19 founding audit, limits and receipts. USDC or card.">

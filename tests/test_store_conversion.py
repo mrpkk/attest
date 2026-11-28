@@ -37,3 +37,14 @@ def test_page_is_light_and_has_no_external_assets():
     links = [m for m in re.findall(r'<link[^>]+href="https?://[^"]+"[^>]*>', HTML)
              if 'rel="canonical"' not in m]
     assert not links, links
+
+
+def test_title_names_the_search_intent():
+    """28.11.2026: заголовок окна был «Agent tools — prove what your agent bought» — ни «MCP», ни «scan».
+    Человек ищет «MCP server scan», и в сниппете он должен видеть свои слова."""
+    from attest.store_page import store_page
+
+    html = store_page()
+    title = html.split("<title>")[1].split("</title>")[0].lower()
+    assert "mcp" in title and "scan" in title, f"заголовок без поискового смысла: {title}"
+    assert "attest" in title or "rta" in title, "бренд в заголовке потерян"
