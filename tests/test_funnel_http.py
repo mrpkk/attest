@@ -63,3 +63,24 @@ def test_missing_artifact_is_structured_at_http_level():
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_funnel_names_the_402_metric_honestly():
+    """"paywall_hits" считает все 402 подряд, включая ботов: имя обманывает, нужен явный api_402."""
+    import json
+    import threading
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    from attest.service import AttestHandler
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), AttestHandler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{srv.server_address[1]}/api/funnel", timeout=15) as r:
+            data = json.loads(r.read().decode())
+        assert "api_402_responses" in data and "paywall_hits" in data
+        assert data["api_402_responses"] == data["paywall_hits"]
+    finally:
+        srv.shutdown()
+        srv.server_close()

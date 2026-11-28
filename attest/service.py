@@ -1630,7 +1630,11 @@ class AttestHandler(BaseHTTPRequestHandler):
                 "leads": snap["leads_total"],
                 "pay_attempts": snap["pay_attempts"],
                 "paid_actions": snap["successful_paid_actions"],
+                # 29.11.2026: 888 «paywall_hits» при 2 сканах — это не люди у пейволла, а ответы 402
+                # автоматическим клиентам, исчерпавшим бесплатный лимит. Отдаём оба имени, чтобы
+                # решения не строились на двусмысленной метрике.
                 "paywall_hits": snap["paywall_hits"],
+                "api_402_responses": snap["paywall_hits"],
                 # 28.11.2026: данные по каналам собирались, но наружу не отдавались — нельзя было
                 # понять, какой ref реально приносит людей. Отдаём как есть, вместе с «direct».
                 "views_by_channel": snap["listing_views"],
