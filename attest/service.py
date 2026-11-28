@@ -1034,6 +1034,14 @@ def resolve_manifest(name: str) -> Path | None:
             return candidate
     return None
 
+#: Статус набора data-rescue: единственный источник — public/status.html в его репозитории.
+#: Копию не держим (иначе две правды), путь можно переопределить через DATA_RESCUE_STATUS.
+DATA_RESCUE_STATUS_DEFAULT = Path("/media/Sruti/iamthat/work/sales/data-rescue/toolkit/public/status.html")
+
+
+def data_rescue_status_path() -> Path:
+    return Path(os.environ.get("DATA_RESCUE_STATUS") or DATA_RESCUE_STATUS_DEFAULT)
+
 USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
 USDC_BASE_SEPOLIA = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
 BASE_NETWORK = "eip155:8453"
@@ -1978,6 +1986,8 @@ class AttestHandler(BaseHTTPRequestHandler):
                 return
             proof["head"] = log.head(key).__dict__
             self._send_json(200, proof)
+        elif path.rstrip("/").endswith("/data-rescue/status"):
+            self._serve_data_rescue_status()
         elif path.lstrip("/") in MANIFEST_FILES:
             self._serve_manifest(path.lstrip("/"))
         else:
@@ -3435,6 +3445,24 @@ document.getElementById('go').onclick = async () => {{
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "public, max-age=86400")
+        self.end_headers()
+        self.wfile.write(body)
+
+
+    def _serve_data_rescue_status(self) -> None:
+        """Отдаём статус набора data-rescue как есть: файл — источник правды, не копия."""
+        path = data_rescue_status_path()
+        try:
+            body = path.read_bytes()
+        except OSError:
+            self._send_json(503, self._err_body("STATUS_UNAVAILABLE",
+                                                "status page is not readable on this host",
+                                                hint="проверьте DATA_RESCUE_STATUS или наличие файла"))
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "public, max-age=300")
         self.end_headers()
         self.wfile.write(body)
 
