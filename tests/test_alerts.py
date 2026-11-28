@@ -121,8 +121,9 @@ def test_watchdog_reports_every_failing_check(tmp_path):
 def test_service_reports_5xx_to_alerts():
     """Ответ 5xx должен дёргать алерт: иначе «жив, но не работает» незаметно."""
     src = (ROOT / "attest" / "service.py").read_text(encoding="utf-8")
-    assert "alert_errors()" in src
+    assert "alert_errors(" in src
     assert "if status >= 500" in src
+    assert "reason=" in src, "в алерте нет пути/кода — не понять, где искать"
 
 
 def test_health_reports_whether_alerts_can_be_delivered(monkeypatch):
@@ -475,3 +476,45 @@ def test_delivery_state_survives_restart(tmp_path, monkeypatch):
     st = alerts.status()
     assert st["last_ok_at"] is not None, "после рестарта состояние потерялось"
     assert st["last_ok_age_s"] is not None
+
+
+def test_five_xx_alert_names_the_path_and_code(monkeypatch):
+    """29.11.2026: «5 ошибок 5xx» без пути — тревога, по которой нельзя действовать."""
+    import attest.alerts as a
+
+    sent = []
+    monkeypatch.setattr(a, "post", lambda text, url=None, **kw: (sent.append(text), (True, ""))[1])
+    monkeypatch.setattr(a, "_state", {"sent_at": 0.0, "errors": [], "down_sent_at": 0.0, "last_ok_at": 0.0})
+    for i in range(a.ERROR_THRESHOLD):
+        a.alert_errors(now=1000 + i, reason="GET /api/scan → 500")
+    assert sent and "GET /api/scan → 500" in sent[0]
+    assert "/stats" in sent[0]
+
+
+def test_dead_webhook_falls_back_to_telegram(monkeypatch):
+    """29.11.2026: отозванный webhook (404) глушил алерты — «тишина вместо тревоги»."""
+    import attest.alerts as a
+
+    server, url, seen = _flaky_receiver([404])
+    captured = []
+    monkeypatch.setattr(a, "_env_value", lambda key: url if key == a.ENV_KEY else "123:token")
+    monkeypatch.setattr(a, "_post_telegram", lambda text, timeout=25: (captured.append(text), (True, ""))[1])
+    try:
+        ok, why = a.post("attest: тест фолбэка", retry_delay=0)
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert ok is True and why == ""
+    assert captured and "Slack webhook не принял" in captured[0]
+    assert seen == [404]
+
+
+def test_delivery_channel_is_named(monkeypatch):
+    import attest.alerts as a
+
+    monkeypatch.setattr(a, "_env_value", lambda key: "https://hooks.example/x" if key == a.ENV_KEY else "")
+    assert a.delivery_channel() == "slack"
+    monkeypatch.setattr(a, "_env_value", lambda key: "123:token" if key == a.TG_TOKEN_KEY else "")
+    assert a.delivery_channel() == "telegram"
+    monkeypatch.setattr(a, "_env_value", lambda key: "")
+    assert a.delivery_channel() == "none"

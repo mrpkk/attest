@@ -1682,6 +1682,7 @@ class AttestHandler(BaseHTTPRequestHandler):
             st = alert_status()
             self._send_json(200, {"status": "ok", "version": __version__,
                                   "alerts": {"slack_webhook": st["webhook_configured"],
+                                             "delivery_channel": st["delivery_channel"],
                                              "last_error_alert_at": st["last_error_alert_at"],
                                              "last_down_alert_at": st["last_down_alert_at"]}})
         elif path == "/stats":
@@ -3721,7 +3722,8 @@ document.getElementById('go').onclick = async () => {{
             # Шлём не на каждый ответ, а одно сообщение за окно (см. alerts).
             try:
                 from .alerts import alert_errors
-                alert_errors()
+                # путь и код — чтобы тревога говорила, где искать, а не только «есть 5xx»
+                alert_errors(reason=f"{getattr(self, 'command', '?')} {getattr(self, 'path', '?')} → {status}")
             except Exception:  # noqa: BLE001 — алерт не должен ломать ответ
                 pass
         self._send(

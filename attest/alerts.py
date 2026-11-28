@@ -130,12 +130,35 @@ def post(text: str, url: str | None = None, timeout: int = 10,
             time.sleep(retry_delay)
         elif not _transient(reason):
             break
+    if url is None:
+        # 29.11.2026: webhook из ~/.env может быть мёртвым (отозван, 404) — тогда алерт молча
+        # исчезал. Явный url (тесты, ручной вызов) — это осознанная цель, для неё фолбэка нет.
+        note = f"⚠️ Slack webhook не принял ({reason}). "
+        ok2, why2 = _post_telegram(note + text)
+        log.warning("webhook %s; Telegram: %s (%s)", reason, ok2, why2)
+        if ok2:
+            _mark_delivered()
+        return ok2, ("" if ok2 else f"webhook:{reason}; telegram:{why2}")
     return False, reason
 
 
+def delivery_channel() -> str:
+    """Куда реально уйдёт алерт: slack (webhook), telegram (запасной) или никуда."""
+    if webhook_configured():
+        return "slack"
+    if _env_value(TG_TOKEN_KEY):
+        return "telegram"
+    return "none"
+
+
 def alert_errors(count: int = 1, now: float | None = None,
-                 threshold: int = ERROR_THRESHOLD, url: str | None = None) -> dict:
-    """Учесть `count` ошибок 5xx; при превышении порога — одно сообщение за окно."""
+                 threshold: int = ERROR_THRESHOLD, url: str | None = None,
+                 reason: str = "") -> dict:
+    """Учесть `count` ошибок 5xx; при превышении порога — одно сообщение за окно.
+
+    29.11.2026: в алерте не было ни пути, ни кода — в 3 утра «5 ошибок 5xx» не говорит, где искать.
+    `reason` приходит из `_send_json` («GET /api/scan → 500»).
+    """
     now = time.time() if now is None else now
     recent = [t for t in _state["errors"] if now - t <= ERROR_WINDOW_SECONDS]
     recent.extend([now] * max(1, int(count)))
@@ -144,8 +167,9 @@ def alert_errors(count: int = 1, now: float | None = None,
         return {"sent": False, "reason": "below_threshold", "errors": len(recent)}
     if now - _state["sent_at"] < ERROR_WINDOW_SECONDS:
         return {"sent": False, "reason": "already_sent", "errors": len(recent)}
+    where = f" Последняя: {reason[:120]}." if reason else ""
     ok, why = post(
-        f"⚠️ attest: {len(recent)} ошибок 5xx за {int(ERROR_WINDOW_SECONDS // 60)} мин. "
+        f"⚠️ attest: {len(recent)} ошибок 5xx за {int(ERROR_WINDOW_SECONDS // 60)} мин.{where} "
         f"Проверить: https://attest.rta.lat/stats и journalctl -u attest", url=url)
     if ok:
         _state["sent_at"] = now
@@ -206,6 +230,7 @@ def reset_payment_state() -> None:
 def status() -> dict:
     """Что видно снаружи: настроен ли канал и когда последний раз что-то уходило."""
     return {"webhook_configured": webhook_configured(),
+            "delivery_channel": delivery_channel(),
             "last_error_alert_at": _state["sent_at"] or None,
             "last_down_alert_at": _state["down_sent_at"] or None,
             "last_ok_at": (_state.get("last_ok_at") or _load_delivery_state()) or None,
