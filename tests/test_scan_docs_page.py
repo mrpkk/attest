@@ -101,3 +101,16 @@ def test_page_documents_the_api_path_with_real_error_text():
 
 def test_page_still_fits_the_weight_budget_after_api_section():
     assert len(scan_docs_page().encode("utf-8")) < 32_000
+
+
+def test_sitemap_has_lastmod_for_every_url():
+    """Краулер должен видеть свежесть: у каждой страницы карты — ISO-дата."""
+    import re
+
+    from attest.service import _sitemap
+
+    xml = _sitemap()
+    locs = re.findall(r"<loc>[^<]+</loc>", xml)
+    mods = re.findall(r"<lastmod>(\d{4}-\d{2}-\d{2})</lastmod>", xml)
+    assert len(locs) == len(mods) >= 20, "не у каждой страницы есть lastmod"
+    assert all(m >= "2026-01-01" for m in mods)

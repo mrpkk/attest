@@ -2458,3 +2458,25 @@ viewport на месте и нет фиксированной ширины; `tes
 
 **Найдено попутно:** `HEAD /docs/scan` отдаёт **404** (сервис реализует только GET). Мониторы и часть
 краулеров ходят именно HEAD — записал как известный пробел, отдельным срезом добавлю `do_HEAD`.
+
+## 28.11.2026 — SEO /scan: sitemap с lastmod, проверка llms/robots/canonical, метрика воронки
+
+**Проверено живьём (HTTP 200):** `/sitemap.xml` (2 676 Б), `/robots.txt`, `/llms.txt` (8 910 Б),
+`/scan`, `/mcp-scan-guide`, `/docs/scan`.
+
+- **Sitemap:** `/scan`, `/free-scan`, `/docs/scan`, `/docs/api`, `/store`, `/mcp-scan-guide`, `/article`,
+  `/sample-audit` — всё на месте, `robots.txt` ссылается на карту. Добавил **`<lastmod>` каждой странице**
+  (дата последней правки кода страниц, сейчас `2026-11-28`): краулер видит свежесть и не жжёт бюджет обхода.
+  Тест: `test_sitemap_has_lastmod_for_every_url` (30 URL = 30 дат).
+- **llms.txt:** фраза «MCP server scan» встречается, как требует тест `test_sitemap_has_scan_and_store`.
+- **/scan:** `<link rel="canonical" href="https://attest.rta.lat/scan">`, `og:url` и `description` про «scan
+  any MCP server in 30 seconds» — то есть `?ref=…` не создаёт дублей для индекса.
+- **ref-метки:** внутренние переходы уже с метками (`/docs/scan?ref=scan-page`, `ref=article-mcp-scan`,
+  `ref=store`), canonical указывает на чистый URL.
+
+**Метрика воронки (`/api/funnel`), которую стоит знать:** `views 11 526`, `free_scans 2`,
+`paywall_hits 888`, `audit_intents 1`, `pay_attempts 1`, `paid_actions 1`. То есть просмотров много,
+сканов почти нет, а пейволл ловит 888 — узкое место между «посмотрел» и «нажал скан», а не на оплате.
+
+**Индексацию (Google/Yandex) без браузера не проверить** — это Search Console и подтверждение владельца;
+роботс и карта корректны, дальше дело за отправкой карты в консоли.

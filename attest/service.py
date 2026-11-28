@@ -33,7 +33,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 import uuid as _uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from urllib.parse import parse_qs, urlparse
 
 from . import __version__
@@ -1418,8 +1418,15 @@ def _sitemap() -> str:
     документы. Их индексация бессмысленна.
     """
     base = _base_url()
+    # lastmod = дата последней правки кода страниц: краулер видит, что сайт живой,
+    # и не переобходит всё подряд ради ничего (бюджет обхода ограничен).
+    try:
+        _lastmod = max(Path(f).stat().st_mtime for f in Path(__file__).parent.glob("*.py"))
+        lastmod = date.fromtimestamp(_lastmod).isoformat()
+    except Exception:
+        lastmod = date.today().isoformat()
     urls = "".join(
-        f"<url><loc>{base}{page}</loc></url>"
+        f"<url><loc>{base}{page}</loc><lastmod>{lastmod}</lastmod></url>"
         for page in ("", "/hi", "/demo", "/plans", "/article", "/catalogs",
                      "/start", "/privacy", "/health", "/deny-evidence",
                      "/eu-ai-act-evidence", "/mcp-security-pass",
