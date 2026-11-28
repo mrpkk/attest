@@ -202,7 +202,14 @@ def scan(url: str) -> dict:
 
 def scan_page() -> str:
     """Страница скана. Числа в тексте подставляются, чтобы обещание и код не расходились."""
-    return _scan_page_raw().replace("{FREE_FINDINGS}", str(FREE_FINDINGS))
+    html = _scan_page_raw().replace("{FREE_FINDINGS}", str(FREE_FINDINGS))
+    html = html.replace("{SCAN_FAQ_JSONLD}", scan_faq_jsonld())
+    import html as _html
+    faq = ["<h2>FAQ</h2>"]
+    faq += [f"<details><summary>{_html.escape(q)}</summary><p>{_html.escape(a)}</p></details>"
+            for q, a in SCAN_FAQ]
+    marker = "</body></html>"
+    return html.replace(marker, "\n".join(faq) + marker) if marker in html else html + "\n".join(faq)
 
 
 def _scan_page_raw() -> str:
@@ -216,7 +223,7 @@ def _scan_page_raw() -> str:
 <meta property="og:description" content="Paste an MCP server URL: tools that move money, missing annotations, instructions hidden in descriptions. Free, no account.">
 <meta property="og:url" content="https://attest.rta.lat/scan">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I scan an MCP server?","acceptedAnswer":{"@type":"Answer","text":"Paste the server URL (SSE or HTTP transport) into the form. The scan reads the public tools/list response and returns flags in about 30 seconds — no account, no card."}},{"@type":"Question","name":"What does an MCP server scan check?","acceptedAnswer":{"@type":"Answer","text":"Whether each tool can move money or change state, whether annotations are declared, and whether descriptions contain hidden instructions for an AI agent."}},{"@type":"Question","name":"Is an MCP server scan a security audit?","acceptedAnswer":{"@type":"Answer","text":"No. It is a filter before an audit: it shows what the server can do, not what it will do, and does not read prompts, results or user data."}}]}</script>
+<script type="application/ld+json">{SCAN_FAQ_JSONLD}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MCP server scan","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://attest.rta.lat/scan","description":"Scan an MCP server's public tool list: tools that move money or state, missing annotations, and hidden instructions in descriptions.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <style>
 :root{color-scheme:dark}
@@ -353,3 +360,25 @@ d.findings.map(x=>'<div class="f '+x.severity+'"><div class="t">'+x.title+'</div
 if(d.findings.length)cta.hidden=false;}catch(err){o.innerHTML='<p class="err">network error</p>';}
 finally{b.disabled=false;b.textContent='Scan';}});
 </script></main></body></html>"""
+
+#: 29.11.2026: FAQ была только в JSON-LD — на странице третий вопрос отсутствовал (cloaking).
+#: Один список: из него собираются и разметка, и видимый блок.
+SCAN_FAQ = (
+    ("How do I scan an MCP server?",
+     "Paste the server URL (SSE or HTTP transport) into the form. The scan reads the public tools/list "
+     "response and returns flags in about 30 seconds — no account, no card."),
+    ("What does an MCP server scan check?",
+     "Whether each tool can move money or change state, whether annotations are declared, and whether "
+     "descriptions contain hidden instructions for an AI agent."),
+    ("Is an MCP server scan a security audit?",
+     "No. It is a filter before an audit: it shows what the server can do, not what it will do, and does "
+     "not read prompts, results or user data."),
+)
+
+
+def scan_faq_jsonld() -> str:
+    import json as _json
+    payload = {"@context": "https://schema.org", "@type": "FAQPage",
+               "mainEntity": [{"@type": "Question", "name": q,
+                               "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in SCAN_FAQ]}
+    return _json.dumps(payload, ensure_ascii=False)

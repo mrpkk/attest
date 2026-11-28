@@ -156,3 +156,18 @@ def test_findings_limit_is_one_number_in_code_and_copy():
     assert "findings[:FREE_FINDINGS]" in src, "срез находок не использует константу"
     code = "\n".join(line for line in src.splitlines() if not line.lstrip().startswith("#"))
     assert "findings[:4]" not in code
+
+
+def test_scan_page_faq_is_visible_not_only_jsonld():
+    """29.11.2026: третий вопрос FAQ был только в разметке — на странице его не было (cloaking)."""
+    import json
+
+    from attest.scan import SCAN_FAQ, scan_faq_jsonld, scan_page
+
+    html = scan_page()
+    visible = html.split("FAQ", 1)[-1]
+    for q, _ in SCAN_FAQ:
+        assert q in visible, f"вопрос есть в JSON-LD, но не на странице: {q[:50]}"
+    assert html.count("<details>") == len(SCAN_FAQ)
+    schema = json.loads(scan_faq_jsonld())
+    assert len(schema["mainEntity"]) == len(SCAN_FAQ)
