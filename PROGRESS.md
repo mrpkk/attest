@@ -2436,3 +2436,25 @@ docs.stripe.com «idempotency» — 200 (счётчики должны совп�
 
 **Проверки.** `tests/test_scan_docs_page.py` — 11 passed (блоки, лимит из `FREE_DAILY_LIMIT`,
 проверки из `free_scan.CHECKS`, sitemap и ссылка со `/scan`).
+
+## 28.11.2026 — /store: проверены все ссылки и включено кэширование страниц
+
+**1. Все ссылки со /store живые (15 из 15 → HTTP 200):** `/scan`, `/plans`, `/docs/scan`, `/api/funnel`,
+`nidhipati.ailegal.legal` и все шесть платёжных `pay/card?product=…` (agent-spend-audit-founding, karta-report,
+drift-kill-switch, site-guard-year, doc-answer-box, sheet-doctor), `karta.rta.lat`, `drift.rta.lat`,
+`pramana.ailegal.legal`, `mrpkk.github.io/nidhipati/audit-sample.html`. Ни одной битой ссылки — значит
+деньги не теряются на 404 после клика.
+
+**2. Кэширование страниц (скорость).** `/store` уже отдавал `max-age=60`; добавил:
+`/docs/scan` — **300**, `/plans` — **300**, `/docs/api` — **300**, `/scan` — **60**. Проверено заголовками
+локально после перезапуска: `Cache-Control: public, max-age=…` на всех пяти. Это снимает лишние
+обращения через туннель при повторных заходах.
+
+**3. Мобильная вёрстка и CTA** (по тестам, без браузера): `test_mobile_viewport_and_no_fixed_width` —
+viewport на месте и нет фиксированной ширины; `test_single_primary_cta` — ровно один основной призыв;
+`test_proof_has_real_number_not_adjective` — доказательство числом, а не прилагательным;
+`test_page_is_light_and_has_no_external_assets` — страница лёгкая, внешних ассетов нет.
+Сейчас `/store` — **20,7 КБ**, локальный ответ **3 мс**, публичный **0,77 с** (туннель).
+
+**Найдено попутно:** `HEAD /docs/scan` отдаёт **404** (сервис реализует только GET). Мониторы и часть
+краулеров ходят именно HEAD — записал как известный пробел, отдельным срезом добавлю `do_HEAD`.

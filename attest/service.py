@@ -1631,7 +1631,7 @@ class AttestHandler(BaseHTTPRequestHandler):
             self._send(200, ARTICLE_HTML.encode(), "text/html; charset=utf-8")
         elif path == "/scan":
             from .scan import scan_page
-            self._send_html(scan_page())
+            self._send_html(scan_page(), cache_seconds=60)
         elif path == "/tools":
             from .tools_page import tools_page
             self._send_html(tools_page())
@@ -1694,7 +1694,7 @@ class AttestHandler(BaseHTTPRequestHandler):
             self._send_html(DOCS_HTML)
         elif path == "/docs/api":
             from .docs_api import page_html
-            self._send_html(page_html())
+            self._send_html(page_html(), cache_seconds=300)
         elif path == "/deny":
             from urllib.parse import parse_qs
             from .deny import query as deny_query
@@ -1738,7 +1738,7 @@ class AttestHandler(BaseHTTPRequestHandler):
         elif path in ("/free-scan", "/docs/scan"):
             if path == "/docs/scan":
                 from .product_pages import scan_docs_page
-                self._send_html(scan_docs_page(self.free_tier.daily_limit))
+                self._send_html(scan_docs_page(self.free_tier.daily_limit), cache_seconds=300)
             else:
                 from .product_pages import free_scan_page
                 self._send_html(free_scan_page())
@@ -1837,7 +1837,8 @@ class AttestHandler(BaseHTTPRequestHandler):
             from .catalogs import CATALOGS_HTML
             self._send_html(CATALOGS_HTML)
         elif path == "/plans":
-            self._send_html(_PLANS_HTML.replace("__FREE_LIMIT__", str(self.free_tier.daily_limit)))
+            self._send_html(_PLANS_HTML.replace("__FREE_LIMIT__", str(self.free_tier.daily_limit)),
+                            cache_seconds=300)
         elif path == "/.well-known/mcp/server-card.json":
             # Статическая карточка сервера: каталоги (Smithery и другие)
             # берут из неё список инструментов, если скан живого /mcp не

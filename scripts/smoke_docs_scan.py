@@ -34,7 +34,13 @@ def main() -> int:
         print(f"нет связи · {url} · {e}")
         return 1
     missing = [b for b in BLOCKS if b not in body]
-    print(f"HTTP {code} · {len(body)} байт · {url}")
+    cache = ""
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r2:
+            cache = r2.headers.get("Cache-Control", "")
+    except Exception:
+        pass
+    print(f"HTTP {code} · {len(body)} байт · cache-control: {cache or '—'} · {url}")
     if code != 200 or missing:
         print("ПРОБЛЕМЫ:", missing or "код не 200")
         return 1
