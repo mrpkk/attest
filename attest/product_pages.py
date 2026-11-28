@@ -674,7 +674,7 @@ the checks themselves are not an automated verdict, and there is no score.</p>
 <h2>Limits, exactly</h2>
 <p><b>Free limit: __FREE_LIMIT__ scans per day per client.</b> Counted from the first call of the day (UTC).</p>
 <ul>
-<li>One file, up to <b>200 KB</b>, header row included.</li>
+<li>One file, up to <b>__MAX_KB__ KB</b>, header row included.</li>
 <li>One file per request; asks for more than that are read in turn, not in parallel.</li>
 <li>Reply within <b>one business day</b> — a person reads it, so it does not arrive in seconds.</li>
 <li>The reply says what could not be checked. Missing columns are named, not guessed.</li>
@@ -708,7 +708,7 @@ what was read, what was found, what is unknown, and what would make the answer b
 
 <div class="lang">
 <h2>हिन्दी — सारांश</h2>
-<p>यह मुफ़्त जाँच आपकी एजेंट की खर्च-लॉग फ़ाइल (CSV, <b>200 KB</b> तक) पढ़ती है और <b>6 जाँच</b> करती है:
+<p>यह मुफ़्त जाँच आपकी एजेंट की खर्च-लॉग फ़ाइल (CSV, <b>__MAX_KB__ KB</b> तक) पढ़ती है और <b>__CHECK_COUNT__ जाँच</b> करती है:
 डुप्लिकेट भुगतान, गलती के बाद भी कटा पैसा, कोटेशन बनाम भेजी गई रकम, न मिला रिफ़ंड, अनुमति-रहित
 प्राप्तकर्ता, और लॉग में अंतराल। सीमा: प्रति दिन <b>__FREE_LIMIT__</b> जाँच, जवाब एक कार्यदिवस में।
 यह ऑटोमैटिक फ़ैसला नहीं है — फ़ाइल इंसान पढ़ता है। भुगतान का सुरक्षा-ऑडिट या कानूनी सलाह नहीं।
@@ -733,7 +733,7 @@ what was read, what was found, what is unknown, and what would make the answer b
 # 200 {"request_id": "…", "rows": 1, "columns": […]}</pre>
 <ul>
 <li><code>400</code> — <code>a valid email is required</code> или <code>csv must be a string</code>;</li>
-<li><code>400</code> — <code>CSV is larger than 200 KB</code> (лимит тот же, что у формы);</li>
+<li><code>400</code> — <code>CSV is larger than __MAX_KB__ KB</code> (лимит тот же, что у формы);</li>
 <li><code>429</code> — дневной лимит сканов исчерпан для этого клиента.</li>
 </ul>
 
@@ -747,7 +747,7 @@ SCAN_FAQ = [
      "Duplicates, failed-but-charged rows, quoted versus settled amounts, missing refunds, "
      "unapproved payees and gaps in the log. Each finding is described in words, not a score."),
     ("What are the limits?",
-     "One CSV up to 200 KB, header row included. The reply arrives within one business day. "
+     "One CSV up to __MAX_KB__ KB, header row included. The reply arrives within one business day. "
      "Missing columns are named in the reply, not guessed."),
     ("Is the scan an automated verdict?",
      "No. A person reads the file and writes the reply. There is no score, no pass/fail badge "
@@ -761,15 +761,19 @@ SCAN_FAQ = [
 ]
 
 
-def scan_faq_jsonld() -> str:
+def scan_faq_jsonld(max_kb: int | None = None) -> str:
     import json as _json
 
+    if max_kb is None:
+        from .free_scan import MAX_CSV_BYTES
+        max_kb = MAX_CSV_BYTES // 1024
     payload = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
             {"@type": "Question", "name": q,
-             "acceptedAnswer": {"@type": "Answer", "text": a}}
+             "acceptedAnswer": {"@type": "Answer",
+                                "text": a.replace("__MAX_KB__", str(max_kb))}}
             for q, a in SCAN_FAQ
         ],
     }
@@ -784,16 +788,20 @@ def scan_docs_page(limit: int = 5) -> str:
     """
     from .free_scan import CHECKS
 
+    from .free_scan import MAX_CSV_BYTES
+
     rows = "\n".join(f"<tr><td>{c['title']}</td><td>{c['means']}</td></tr>" for c in CHECKS)
-    body = (SCAN_DOCS_BODY.replace("__FREE_LIMIT__", str(limit)).replace("__CHECK_ROWS__", rows))
+    kb = MAX_CSV_BYTES // 1024
+    body = (SCAN_DOCS_BODY.replace("__FREE_LIMIT__", str(limit)).replace("__CHECK_ROWS__", rows)
+            .replace("__MAX_KB__", str(kb)).replace("__CHECK_COUNT__", str(len(CHECKS))))
     # 28.11.2026: FAQ была только в JSON-LD, на странице вопросов не было — это cloaking:
     # структурированные данные обещали Q&A, которых пользователь не видит. Теперь один источник.
     import html as _html
     faq = ["<h2 id=\"faq\">FAQ</h2>"]
     faq += [f"<details><summary>{_html.escape(q)}</summary>"
             f"<p>{_html.escape(a)}</p></details>" for q, a in SCAN_FAQ]
-    body = body + "\n" + "\n".join(faq)
+    body = (body + "\n" + "\n".join(faq)).replace("__MAX_KB__", str(kb))
     return _shell("Free scan — what is checked, limits, what it does not do",
-                  "How the attest free spend scan works: checks, 200 KB and one business day limits, "
+                  f"How the attest free spend scan works: {len(CHECKS)} checks, {kb} KB and one business day limits, "
                   "a synthetic reply example, and what the scan explicitly does not do.",
-                  "/docs/scan", body, jsonld=scan_faq_jsonld())
+                  "/docs/scan", body, jsonld=scan_faq_jsonld(kb))
