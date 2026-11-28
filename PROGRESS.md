@@ -2402,3 +2402,18 @@ docs.stripe.com «idempotency» — 200 (счётчики должны совп�
 
 Отчёт: `data/mcp-benchmark-2026-11-28.md`, сырые данные: `data/mcp-benchmark-2026-11-28.json`.
 Оговорка в отчёте: выборка пилотная, серверы с авторизацией и ошибками не попали.
+
+## 28.11.2026 — алерты: CLI-проверка канала + доставка подтверждена живьём
+
+- `python -m attest.alerts --status` → `{"webhook_configured": false, ...}`: Slack-webhook в `~/.env`
+  не заведён (`ATTEST_SLACK_WEBHOOK`), поэтому алерты идут запасным каналом в Telegram через Tor.
+- `python -m attest.alerts --test` → **`{"delivered": true, "detail": "ok"}`**, сообщение
+  «🧪 attest: тестовый алерт (проверка канала)» ушло в Telegram. То есть алерты не просто написаны —
+  доставка работает на живом канале.
+- Добавлен тест **без моков**: `test_real_http_delivery_to_local_receiver` поднимает локальный
+  `http.server`, отправляет через `alerts.post()` и проверяет, что приёмник получил `{"text": ...}`
+  и ответил 200. Это закрывает вопрос «тест на доставку по HTTP», а не только подмену функции.
+- Полный прогон: **1087 passed, 5 skipped**.
+- Чтобы включить именно Slack: добавить `ATTEST_SLACK_WEBHOOK=https://hooks.slack.com/services/...`
+  в `~/.env` — `post()` сам предпочтёт webhook и оставит Telegram как резерв (это уже покрыто тестом
+  `test_webhook_wins_when_configured`).

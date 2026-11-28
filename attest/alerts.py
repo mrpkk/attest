@@ -204,3 +204,25 @@ def reset() -> None:
     _state["sent_at"] = 0.0
     _state["down_sent_at"] = 0.0
     _state["errors"] = []
+
+
+def _main(argv: list[str] | None = None) -> int:
+    """CLI: `python -m attest.alerts --status` и `--test` (реальная отправка в канал)."""
+    import argparse
+    import json as _json
+
+    ap = argparse.ArgumentParser(description="attest: алерты")
+    ap.add_argument("--status", action="store_true", help="показать, настроен ли канал")
+    ap.add_argument("--test", action="store_true", help="отправить тестовый алерт в канал")
+    a = ap.parse_args(argv)
+    if a.status or not (a.status or a.test):
+        print(_json.dumps(status(), ensure_ascii=False))
+    if a.test:
+        ok, why = post("🧪 attest: тестовый алерт (проверка канала). Если видите это — алерты работают.")
+        print(_json.dumps({"delivered": ok, "detail": why or "ok"}, ensure_ascii=False))
+        return 0 if ok else 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())

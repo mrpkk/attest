@@ -379,3 +379,33 @@ def test_monitor_checks_price_on_the_payment_page():
     assert mp.content_problems("Sheet Doctor", good) == []
     assert "нет цены 19 USD" in mp.content_problems("Sheet Doctor", "<div>ошибка</div>")[0]
     assert any("формы оплаты" in p for p in mp.content_problems("Doc Answer Box", "49 USD"))
+
+
+def test_real_http_delivery_to_local_receiver(tmp_path):
+    """Доставка без моков: локальный приёмник принимает JSON, post() возвращает ok."""
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    received: list[dict] = []
+
+    class Receiver(BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            received.append(json.loads(body or b"{}"))
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+        def log_message(self, *_):  # тишина в выводе тестов
+            return
+
+    srv = HTTPServer(("127.0.0.1", 0), Receiver)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{srv.server_port}/hook"
+        ok, why = alerts.post("attest: тест доставки", url=url)
+        assert ok, why
+        assert received and received[0]["text"] == "attest: тест доставки"
+    finally:
+        srv.shutdown()
