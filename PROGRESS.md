@@ -3516,3 +3516,25 @@ privacy · offer and requisites · sample file · API docs**» — покупа�
 
 **Рынок (29.11.2026):** Stripe Payments — 200, Shopify — 200, Paddle — 200. У всех условия возврата и
 приватности стоят рядом с ценой; теперь и у нас одной строкой.
+
+## 29.11.2026 (вечер) — новая страница возврата не попала в sitemap, статья шла без ref
+
+**Проверяемый пункт 1: sitemap догнал сайт.** `/refund` появился 29.11 для модерации карт, но в
+`sitemap.xml` его не было — поисковик узнал бы о странице только по ссылке с футера. Добавлен:
+`sitemap.xml` теперь **31 URL**, включая `/refund`.
+
+**Проверяемый пункт 2: статья под запрос получила ref.** Строка в `llms.txt` вела на
+`/mcp-scan-guide` без метки; теперь `?ref=llms`, как у `/scan` и `/docs/scan` — воронка увидит, что
+читатель пришёл из llms.txt, а не «direct».
+
+**Проверяемый пункт 3: закреплено тестом.** `test_sitemap_has_the_new_refund_page_and_article_ref`
+требует `/refund` в sitemap и `mcp-scan-guide?ref=llms` в llms.txt. Плюс прежний тест обходит все URL
+sitemap и требует 200 — то есть новая страница не просто «в списке», а живая.
+
+**Живьём:** `/refund`, `/sitemap.xml`, `/llms.txt`, `/scan`, `/docs/scan/sample.csv` — все **200**.
+
+**Тесты:** весь suite — **1186 passed, 5 skipped**.
+
+**Индексация:** фактическую выдачу без браузера проверить нельзя (DDG 202, Mojeek 403); проверяемое —
+robots с Sitemap, 31 URL в sitemap, все 200, canonical, FAQPage. Bing — **200**, Яндекс — **200**,
+search.google.com — **200** (страницы живы, но это не выдача).

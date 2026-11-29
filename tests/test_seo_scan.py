@@ -92,3 +92,12 @@ def test_every_page_module_compiles():
         for path in sorted((ROOT / "attest").glob("*.py")):
             # 29.11.2026: писали .pyc в tests/ — они попадали в git status и в grep по тестам.
             py_compile.compile(str(path), doraise=True, cfile=str(Path(tmp) / f"{path.stem}.pyc"))
+
+
+def test_sitemap_has_the_new_refund_page_and_article_ref(base):
+    """29.11.2026: страница возврата появилась, но в sitemap её не было; статья шла без ref."""
+    _, xml = _get(f"{base}/sitemap.xml")
+    paths = [u.split("attest.rta.lat", 1)[1] or "/" for u in re.findall(r"<loc>([^<]+)</loc>", xml)]
+    assert "/refund" in paths, "новая публичная страница не попала в sitemap"
+    _, llms = _get(f"{base}/llms.txt")
+    assert "/mcp-scan-guide?ref=llms" in llms

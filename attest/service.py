@@ -1444,6 +1444,7 @@ def _sitemap() -> str:
                      "/eu-ai-act", "/mcp-security", "/trust-desk", "/proof-of-place", "/suite.json",
                      "/scan", "/free-scan", "/docs/scan", "/docs/api", "/store", "/mcp-scan-guide",
                      "/sample-audit",
+                     "/refund",
                      "/verify-receipt",
                      "/mcp/mcp-security-audit", "/mcp/mcp-server-authentication",
                      "/mcp/mcp-tool-descriptions-security", "/mcp/mcp-deny-log",
