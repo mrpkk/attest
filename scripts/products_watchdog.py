@@ -161,12 +161,17 @@ def check_products() -> dict:
     results: dict[str, dict] = {}
     pages = {url: fetch(url) for url in OFFER_PAGES}
     for slug, kind in PRODUCTS.items():
+        started = time.perf_counter()
         code, body = fetch(CASHIER + slug)
+        ms = round((time.perf_counter() - started) * 1000)
         mark = CASHIER_MARK.get(slug, "")
         cashier_ok = code == 200 and (not mark or mark in body.lower())
         shown, detail = offer_surface(slug, pages)
-        entry = {"cashier": code, "offer": shown, "ok": cashier_ok and shown,
+        entry = {"cashier": code, "offer": shown, "ok": cashier_ok and shown, "ms": ms,
                  "kind": kind, "detail": detail if not shown else ""}
+        if ms > 3000:
+            # Медленная оплата — тоже поломка конверсии, даже если код 200.
+            entry["detail"] = (entry["detail"] + "; " if entry["detail"] else "") + f"медленно: {ms} мс"
         if kind == "site_guard":
             ok, detail = site_guard_ok()
             entry.update(ok=entry["ok"] and ok, detail=detail or entry["detail"])

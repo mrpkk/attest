@@ -266,3 +266,24 @@ def test_heal_tunnel_kills_a_stuck_unit():
                          probe=lambda: next(states))
     assert res["status"] == "ok"
     assert calls == ["restart", "kill", "start"], calls
+
+
+def test_slow_cashier_is_noted_but_not_broken(monkeypatch):
+    """29.11.2026: 200 за 5 секунд — это потеря покупателя, но не падение; фиксируем отдельно."""
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("pw_slow", root / "scripts" / "products_watchdog.py")
+    pw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pw)
+
+    ticks = iter([0.0, 5.0, 5.0, 5.1, 5.1, 5.2, 5.2, 5.3, 5.3, 5.4, 5.4, 5.5, 5.5, 5.6])
+    monkeypatch.setattr(pw.time, "perf_counter", lambda: next(ticks, 10.0))
+    pw.fetch = lambda url, timeout=15: (200, url + " site-guard-year sheet-doctor doc-answer-box channel-vault-export не продаётся")
+    pw.site_guard_ok = lambda: (True, "")
+    pw.sheet_doctor_ok = lambda: (True, "")
+    res = pw.check_products()
+    entry = res["products"]["site-guard-year"]
+    assert entry["ok"] is True
+    assert "медленно" in entry["detail"], entry
