@@ -63,7 +63,7 @@ def store_page() -> str:
         # 29.11.2026: «three findings» стояло руками и могло разойтись с кодом — берём из констант.
         _card("agent", "Free scan", "$0",
               f"One MCP server, {FREE_FINDINGS} findings. No account, no card.",
-              "/scan", "Scan now", badge="Start here"),
+              "/scan?ref=store", "Scan now", badge="Start here"),
         _card("agent", "Founding audit", "$19", "One month of agent logs, one line of evidence per finding. "
               "First 10 teams. Nothing found — no fee.",
               "https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit-founding",
@@ -91,7 +91,7 @@ def store_page() -> str:
              "offers": {"@type": "Offer", "price": p.replace("$", "").split("/")[0].replace("soon", "0"),
                         "priceCurrency": "USD", "url": h}}
             for t, p, n, h in [
-                ("Free scan", "$0", "MCP server scan", "https://attest.rta.lat/scan"),
+                ("Free scan", "$0", "MCP server scan", "https://attest.rta.lat/scan?ref=store"),
                 ("Founding audit", "$19", "Agent spend audit — founding price for the first 10 teams (normally $199)", "https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit-founding"),
                 ("KARTA receipt", "$19", "Agent spend receipt", "https://nidhipati.ailegal.legal/pay/card?product=karta-report"),
                 ("Drift mandate", "$79", "Spend limits and kill switch", "https://nidhipati.ailegal.legal/pay/card?product=drift-kill-switch"),
@@ -220,7 +220,7 @@ footer{margin:56px 0 40px;border-top:1px solid var(--line);padding-top:20px;colo
     <a href="#how">How it works</a>
     <a href="#faq">FAQ</a>
     <button class="icon" id="theme" aria-label="Toggle theme" title="Toggle theme">◐</button>
-    <a class="btn small" href="/scan">Scan free</a>
+    <a class="btn small" href="/scan?ref=store">Scan free</a>
   </nav>
 </div></header>
 
@@ -232,7 +232,7 @@ footer{margin:56px 0 40px;border-top:1px solid var(--line);padding-top:20px;colo
       <h1>Your agent moves money.<br>Can you prove what it bought?</h1>
       <p class="lead">Scan any MCP server in 30 seconds. See the tools that can spend, write or delete —
       and whether anything stops them. Then fix it with a receipt, a limit or a kill switch.</p>
-      <a class="btn" href="/scan" data-primary="1">Scan free — no account</a>
+      <a class="btn" href="/scan?ref=store" data-primary="1">Scan free — no account</a>
       <a class="btn ghost" href="/plans">Fix it — from $19</a>
       <p class="sublink">No card, no account, 30 seconds. Want to see the output first?
       <a href="https://mrpkk.github.io/nidhipati/audit-sample.html">Sample audit →</a><br>
@@ -277,7 +277,7 @@ __CARDS__
     <div><b>Verdict you can verify offline</b><br><span class="muted">Every paid verdict is Ed25519-signed:
     <a href="/verify-receipt">/verify-receipt</a> checks it without trusting us.</span></div>
     <div><b>Nothing found — no fee</b><br><span class="muted">Written rule, not a promise by email:
-    <a href="/docs/scan">/docs/scan</a> and the audit scope on <a href="/plans">/plans</a>.</span></div>
+    <a href="/docs/scan?ref=store">/docs/scan</a> and the audit scope on <a href="/plans">/plans</a>.</span></div>
   </div>
 </section>
 

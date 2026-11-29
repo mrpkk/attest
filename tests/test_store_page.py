@@ -60,7 +60,7 @@ def test_hero_has_two_paths():
     """Первый экран: бесплатный скан и платное исправление — оба видны сразу."""
     html = store_page()
     hero = html.split('id="products"')[0]
-    assert 'href="/scan"' in hero
+    assert 'href="/scan?ref=store"' in hero
     assert 'href="/plans"' in hero
 
 

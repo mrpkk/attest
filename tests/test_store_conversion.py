@@ -38,7 +38,7 @@ def test_no_dead_or_placeholder_links():
 
 
 def test_primary_cta_is_present_more_than_once():
-    assert PAGE.count('href="/scan"') >= 2, "главный CTA виден только в одном месте"
+    assert len(re.findall(r'href="/scan(?:\?ref=store)?"', PAGE)) >= 2, "главный CTA виден только в одном месте"
     assert 'href="/plans"' in PAGE, "нет ссылки на тарифы"
 
 
