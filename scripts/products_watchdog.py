@@ -186,9 +186,19 @@ def check_products() -> dict:
             # 29.11.2026: касса продавала несуществующий продукт. Честное состояние — страница
             # с «не продаётся», и именно его проверяем; кнопка оплаты здесь = сбой, а не успех.
             waitlist = "не продаётся" in body.lower() or "waitlist" in body.lower()
-            entry["ok"] = entry["ok"] and waitlist
-            entry["detail"] = ("waitlist подтверждён" if waitlist
-                               else "продукт не собран, но касса принимает оплату")
+            # 29.11.2026: для несобранного продукта правильное состояние — касса НЕ продаёт и
+            # витрина НЕ показывает. Раньше отсутствие на витрине считалось поломкой, и сторож
+            # падал каждый прогон (6/7 живы, алерт already_reported) — ложная тревога вместо сигнала.
+            # Карточка «скоро, без цены» на витрине — это честный roadmap, а не поломка.
+            # Поломка — кнопка оплаты несобранного продукта: ссылка на кассу с его slug.
+            pay_link = any(f"product={slug}" in (body or "") for _, body in pages.values())
+            entry["ok"] = waitlist and not pay_link
+            if not waitlist:
+                entry["detail"] = "продукт не собран, но касса принимает оплату"
+            elif pay_link:
+                entry["detail"] = "несобранный продукт продаётся: на витрине кнопка оплаты"
+            else:
+                entry["detail"] = "waitlist подтверждён: касса не продаёт, витрина не показывает"
         results[slug] = entry
     broken = {slug: e for slug, e in results.items() if not e["ok"] and e["kind"] != "not_built"}
     return {"products": results, "broken": broken, "ok": not broken}
