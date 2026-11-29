@@ -386,3 +386,10 @@ That block is not a doc snippet — it is how our own agents call this server
 
 Tools: `verify_artifact`, `verify_artifact_batch`. 5 free checks per day, then
 $0.005 per call over x402 (USDC, Base) or $99/30 days. India pricing: $49/30 days.
+
+## Test coverage
+
+`python3 -m pytest tests -q --cov=attest --cov-report=term-missing` — measured **30.11.2026**:
+**80%** of `attest/` lines covered (8 555 statements, 1 671 missed), payment path 88%, receipt
+verification 77–92%, CLI entry points now covered too. The number is printed by the command, not
+promised in prose.
