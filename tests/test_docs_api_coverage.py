@@ -34,3 +34,16 @@ def test_error_codes_cover_what_the_service_returns():
     documented = {code for code, _ in ERRORS}
     missing = sorted(returned - documented)
     assert not missing, f"коды ответов без объяснения в /docs/api: {missing}"
+
+
+def test_every_error_code_string_is_documented():
+    """29.11.2026: справочник знал статусы, но не все машинные `code` (`ARTIFACT_REQUIRED` и др.)."""
+    import pathlib
+    import re
+
+    src = (ROOT / "attest" / "service.py").read_text(encoding="utf-8")
+    codes = set(re.findall(r'_err_body\(\s*"([A-Z_]+)"', src))
+    codes |= set(re.findall(r'"code":\s*"([A-Z_]+)"', src))
+    page = (ROOT / "attest" / "docs_api.py").read_text(encoding="utf-8")
+    missing = sorted(c for c in codes if c not in page)
+    assert not missing, f"коды без объяснения в /docs/api: {missing}"

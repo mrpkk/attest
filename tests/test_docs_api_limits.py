@@ -37,3 +37,13 @@ def test_page_returns_kb_from_code_not_hardcoded(monkeypatch):
     monkeypatch.setattr(service, "MAX_BODY_BYTES", 128 * 1024)
     page = page_html(limits_from_code())
     assert "128 KB maximum" in page
+
+
+def test_key_endpoints_have_a_runnable_example():
+    """29.11.2026: примеры были не у всех ручек — интегратор писал запрос сам."""
+    page = page_html()
+    for path in ("/verify", "/mcp", "/api/scan", "/api/free-scan", "/api/receipt/verify", "/log/head"):
+        assert path in page, path
+    blocks = " ".join(block for _title, block in CURL)
+    for path in ("/verify", "/mcp", "/api/scan", "/api/free-scan", "/api/receipt/verify", "/log/head"):
+        assert path in blocks, f"нет curl-примера для {path}"

@@ -60,7 +60,8 @@ LIMITS = [
 
 ERRORS = [
     ("400", "тело не разобрано; ничего не списано. Поля: `error` (текст), `code` (`INVALID_JSON` / "
-            "`NOT_AN_OBJECT`), `retryable: false`, `hint` — что именно исправить"),
+            "`NOT_AN_OBJECT` / `ARTIFACT_REQUIRED` — поле `artifact` обязательно), `retryable: false`, "
+            "`hint` — что именно исправить"),
     ("402", "free limit reached. Body carries `free_remaining: 0`, `resets_at`, and three ways forward: "
             "`free_pack` (100 checks/30 days), `human_review` (one artifact, free), `pay_human` (99 USDC)"),
     ("401", "`error: invalid or expired API key` — ключ неверный или истёк; `buy` ведёт на /pay. "
@@ -76,6 +77,10 @@ ERRORS = [
             "Поля ошибки называют конкретное место — исправьте и повторите"),
     ("500", "`code: STORAGE_FAILED`, `retryable: true` — внутренний текст не раскрывается; "
             "детали в логах по `X-Request-ID`. internal — пришлите `X-Request-ID`, по нему находим запрос"),
+    ("500", "`DELIVERY_FAILED` — платёж принят, но выдача упала; повтор с тем же заголовком оплаты "
+            "бесплатен (`paid: true`, `retryable: true`)"),
+    ("404", "`FILE_UNAVAILABLE` / `STATUS_UNAVAILABLE` — запрошенного файла или статуса нет; "
+            "это не 5xx и повтор не поможет"),
     ("502", "`error: payment provider: …` — карточный провайдер не ответил; оплата не прошла, "
             "повторите позже или заплатите USDC"),
     ("503", "сервис временно не может выполнить шаг: `payment is not configured` (нет кошелька), "
@@ -84,6 +89,16 @@ ERRORS = [
 ]
 
 CURL = [
+    ("Scan a public MCP server", """curl -s -X POST https://attest.rta.lat/api/scan \\
+  -H 'content-type: application/json' \\
+  -d '{"url": "https://your-mcp.example/rpc"}'"""),
+    ("Transparency log head", """curl -s https://attest.rta.lat/log/head"""),
+    ("Free spend scan (short CSV)", """curl -s -X POST https://attest.rta.lat/api/free-scan \\
+  -H 'content-type: application/json' \\
+  -d '{"email":"you@example.com","csv":"date,amount,asset,payee,tx_hash\\n2026-11-01,0.42,USDC,api.vendor.example,0xaaa\\n"}'"""),
+    ("Verify a receipt without trusting us", """curl -s -X POST https://attest.rta.lat/api/receipt/verify \\
+  -H 'content-type: application/json' \\
+  -d '{"receipt": {"paste": "the receipt from /api/receipt/issue"}}'"""),
     ("Verify an artifact", """curl -s -X POST https://attest.rta.lat/verify \\
   -H 'content-type: application/json' \\
   -d '{"artifact": {"findings": [{"id": "f1", "title": "checked the schema"}]}}'"""),

@@ -3557,3 +3557,24 @@ search.google.com — **200** (страницы живы, но это не вы�
 
 **Рынок (29.11.2026):** UptimeRobot — 200, StatusCake — 200, Healthchecks — 200. Внешние сторожа тоже
 смотрят время ответа, а не только код; теперь и у нас.
+
+## 29.11.2026 (вечер) — справочник знал статусы, но не все машинные коды; примеров стало 8
+
+**Проверяемый пункт 1: четыре `code` были не описаны.** Сверка строк из `service.py` с `/docs/api`:
+`ARTIFACT_REQUIRED`, `DELIVERY_FAILED`, `FILE_UNAVAILABLE`, `STATUS_UNAVAILABLE` — в справочнике их не
+было. Добавлены с объяснением, что делать: `ARTIFACT_REQUIRED` — поле обязательно; `DELIVERY_FAILED` —
+платёж принят, повтор бесплатен (`paid: true`); `FILE_UNAVAILABLE`/`STATUS_UNAVAILABLE` — это не 5xx и
+повтор не поможет.
+
+**Проверяемый пункт 2: у ключевых ручек появились curl-примеры.** Было 5, стало **8**: добавлены
+`/api/scan`, `/api/free-scan` (с коротким CSV), `/log/head`, `/api/receipt/verify`. Тест требует пример
+для `/verify`, `/mcp`, `/api/scan`, `/api/free-scan`, `/api/receipt/verify`, `/log/head`.
+
+**Проверяемый пункт 3: закреплено.** `test_every_error_code_string_is_documented` вытаскивает все
+`_err_body("CODE")` и `"code": "CODE"` и требует присутствия на странице; второй тест — примеры.
+`test_docs_api_*` — 8 passed; весь suite — **1189 passed, 5 skipped**.
+
+**Живьём:** `/docs/api` — **200**, 12 458 Б (было 10 660); новые коды присутствуют.
+
+**Рынок (29.11.2026):** Stripe API errors — 200, MDN HTTP status — 200, JSON:API format — 200. У всех
+машинный код и пример — часть контракта, а не приложение.
