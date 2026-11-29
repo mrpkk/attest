@@ -565,7 +565,7 @@ public key fingerprint is published, so a recipient can verify the verdict offli
 The service can be down, the verdict still verifies.</p>
 <p class="hint">Not ready to pay? <a href="/review">Send one artifact for a free human review</a>.</p>
 <p class="hint">Machine-readable price list: <a href="/pricing">/pricing</a> (JSON) ·
-<a href="/privacy">privacy</a> · <a href="/demo">demo</a></p>
+<a href="/privacy">privacy</a> · <a href="/refund">refunds</a> · <a href="/demo">demo</a></p>
 </body></html>"""
 
 
@@ -1862,6 +1862,9 @@ class AttestHandler(BaseHTTPRequestHandler):
                 self._send_html(page_path.read_text(encoding="utf-8"))
             else:
                 self._send_json(404, {"error": "offline page is not built"})
+        elif path == "/refund":
+            from .refund_page import REFUND_HTML
+            self._send_html(REFUND_HTML, cache_seconds=300)
         elif path == "/privacy":
             self._send_html(_PRIVACY_HTML)
         elif path == "/catalogs":

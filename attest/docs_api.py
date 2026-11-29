@@ -24,6 +24,7 @@ EXTRA_ENDPOINTS = {
     "POST /mcp": "MCP 2026-07-28 (JSON-RPC): tools/list, tools/call — verify_artifact, verify_artifact_batch",
     "POST /api/free-scan": "free spend scan: email + CSV (≤200 KB), written reply in one business day",
     "GET /verify-receipt": "human page: paste a receipt, see whether it verifies",
+    "GET /refund": "human page: refund policy — when, how to ask, how the money comes back",
     "GET /pay": "human page: pay 99 USDC from any wallet, token issued in the same response",
     "POST /verify": "verify one artifact: JSON {artifact, schema?, source?} → verdict, trust score and "
                     "Ed25519 signature; 5 checks a day free per client, then 402 with the ways forward",
