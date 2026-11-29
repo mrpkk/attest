@@ -684,6 +684,20 @@ reading your file, not a script, and there is no automatic verdict.</p>
 <li>No account, no GitHub access, no card. Nothing from your file is published.</li>
 </ul>
 
+<h2>What your file needs (and what happens without it)</h2>
+<p>The scan reads a CSV with a header row. These five columns are the ones we look for, spelled however you
+like — <code>Tx Hash</code>, <code>tx-hash</code> and <code>TX_HASH</code> are the same column:</p>
+<table><tr><th>Column</th><th>Why it matters</th></tr>
+<tr><td><code>date</code></td><td>order of events: a refund before its charge is a different story</td></tr>
+<tr><td><code>amount</code></td><td>duplicates, failed-but-charged, and quote-vs-settled are all amount comparisons</td></tr>
+<tr><td><code>asset</code></td><td>USDC and USDT are not the same money; without it totals are meaningless</td></tr>
+<tr><td><code>payee</code></td><td>unapproved payees and duplicates are per recipient</td></tr>
+<tr><td><code>tx_hash</code></td><td>lets you (and us) point at the exact on-chain transaction</td></tr>
+</table>
+<p>Missing a column? Send the file anyway: the reply <b>names what could not be checked</b> and why, instead
+of inventing a result. Extra columns are ignored, not rejected. If the first row looks like data rather than
+a header, we say so and ask — we do not guess the header.</p>
+
 <h2>Try it with a sample file</h2>
 <p>Download a synthetic spend log with one duplicate and one failed-but-billed row, then send it the same way
 you would send yours. This file is invented for the example; no customer data is inside.</p>
