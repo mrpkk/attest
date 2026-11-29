@@ -44,6 +44,14 @@ PRODUCTS: dict[str, str] = {
 }
 
 
+#: Сервис, который и есть продукт. 30.11.2026: для четырёх SKU сторож проверял только страницу
+#: оплаты — то есть «касса берёт деньги», но не «продукт работает». Теперь у каждого свой /health.
+SERVICE_CHECK: dict[str, str] = {
+    "drift-kill-switch": "https://drift.rta.lat/health",
+    "karta-report": "https://karta.rta.lat/health",
+    "doc-answer-box": "https://pramana.ailegal.legal/health",
+}
+
 #: Где товар показан покупателю (кроме кассы). 29.11.2026: сторож проверял только страницу
 #: оплаты — если карточка исчезла с витрины или витрина легла, «продукт жив» было неправдой.
 OFFER_PAGES = ("https://attest.rta.lat/store",
@@ -189,6 +197,11 @@ def check_products() -> dict:
         elif kind == "sheet_doctor":
             ok, detail = sheet_doctor_ok()
             entry.update(ok=entry["ok"] and ok, detail=detail)
+        elif slug in SERVICE_CHECK:
+            code, _ = fetch(SERVICE_CHECK[slug])
+            entry["ok"] = entry["ok"] and code == 200
+            entry["detail"] = (entry["detail"] + "; " if entry["detail"] else "") + (
+                f"сервис {code}" if code == 200 else f"сервис не отвечает: {code or 'нет ответа'}")
         elif kind == "not_built":
             # 29.11.2026: касса продавала несуществующий продукт. Честное состояние — страница
             # с «не продаётся», и именно его проверяем; кнопка оплаты здесь = сбой, а не успех.
