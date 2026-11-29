@@ -39,9 +39,11 @@ def test_site_guard_and_sheet_doctor_are_really_executed(monkeypatch):
 
 def test_broken_cashier_page_is_a_failure(monkeypatch):
     def code(url, timeout=15):
-        return 404 if "site-guard-year" in url else 200
+        if "pay/card" in url:
+            return (404, "") if "site-guard-year" in url else (200, url)
+        return 200, url + " site-guard-year sheet-doctor doc-answer-box channel-vault-export"
 
-    monkeypatch.setattr(pw, "http_code", code)
+    monkeypatch.setattr(pw, "fetch", code)
     monkeypatch.setattr(pw, "site_guard_ok", lambda: (True, "ok"))
     monkeypatch.setattr(pw, "sheet_doctor_ok", lambda: (True, "ok"))
     res = pw.check_products()
@@ -206,3 +208,42 @@ def test_cashier_alerts_when_healing_fails(tmp_path):
     res = pw.cashier_once(state, send=sent.append, heal=lambda: stuck)
     assert res["status"] == "tunnel"
     assert sent and "🔴" in sent[0] and "TUNNEL" in sent[0].upper()
+
+
+def test_product_must_be_on_the_shelf_not_only_in_cashier():
+    """29.11.2026: сторож проверял только страницу оплаты. Карточка, исчезнувшая с витрины,
+    товар не продаёт — но «ok» оставался зелёным."""
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("pw_shelf", root / "scripts" / "products_watchdog.py")
+    pw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pw)
+
+    pages = {"https://attest.rta.lat/store": (200, "site-guard-year $49")}
+    assert pw.offer_surface("site-guard-year", pages)[0] is True
+    ok, why = pw.offer_surface("sheet-doctor", pages)
+    assert ok is False and "нет карточки" in why
+
+
+def test_cashier_200_without_product_is_not_ok():
+    """Страница может ответить 200 и не содержать товара (ошибка рендера, заглушка)."""
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("pw_mark", root / "scripts" / "products_watchdog.py")
+    pw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pw)
+
+    real_fetch = pw.fetch
+    real_check = pw.check_products
+    pw.fetch = lambda url, timeout=15: (200, "site guard" if "site-guard" in url else "")
+    pw.site_guard_ok = lambda: (True, "")
+    pw.sheet_doctor_ok = lambda: (True, "")
+    try:
+        res = real_check()
+    finally:
+        pw.fetch = real_fetch
+    assert res["products"]["sheet-doctor"]["ok"] is False, "200 без слова «sheet» принят за успех"

@@ -39,6 +39,36 @@ PRODUCTS: dict[str, str] = {
 }
 
 
+#: Где товар показан покупателю (кроме кассы). 29.11.2026: сторож проверял только страницу
+#: оплаты — если карточка исчезла с витрины или витрина легла, «продукт жив» было неправдой.
+OFFER_PAGES = ("https://attest.rta.lat/store",
+               "https://attest.rta.lat/tools",
+               "https://attest.rta.lat/hub")
+#: Слово, которое обязано быть на странице оплаты (200 с пустым телом — не успех).
+CASHIER_MARK = {"site-guard-year": "guard", "sheet-doctor": "sheet",
+                "doc-answer-box": "doc", "channel-vault-export": "vault"}
+
+
+def fetch(url: str, timeout: int = 15) -> tuple[int, str]:
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "attest-products/1"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return int(resp.status), resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        return int(exc.code), ""
+    except Exception:  # noqa: BLE001
+        return 0, ""
+
+
+def offer_surface(slug: str, pages: dict[str, tuple[int, str]]) -> tuple[bool, str]:
+    """Товар должен быть виден на витрине, а не только в кассе."""
+    for url, (code, body) in pages.items():
+        if code == 200 and slug in body:
+            return True, url
+    bad = ", ".join(f"{u.rsplit('/',1)[-1]}={c}" for u, (c, _) in pages.items())
+    return False, f"нет карточки на витрине ({bad})"
+
+
 def http_code(url: str, timeout: int = 15) -> int:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "attest-products/1"})
@@ -129,12 +159,17 @@ def sheet_doctor_ok() -> tuple[bool, str]:
 
 def check_products() -> dict:
     results: dict[str, dict] = {}
+    pages = {url: fetch(url) for url in OFFER_PAGES}
     for slug, kind in PRODUCTS.items():
-        code = http_code(CASHIER + slug)
-        entry = {"cashier": code, "ok": code == 200, "kind": kind, "detail": ""}
+        code, body = fetch(CASHIER + slug)
+        mark = CASHIER_MARK.get(slug, "")
+        cashier_ok = code == 200 and (not mark or mark in body.lower())
+        shown, detail = offer_surface(slug, pages)
+        entry = {"cashier": code, "offer": shown, "ok": cashier_ok and shown,
+                 "kind": kind, "detail": detail if not shown else ""}
         if kind == "site_guard":
             ok, detail = site_guard_ok()
-            entry.update(ok=entry["ok"] and ok, detail=detail)
+            entry.update(ok=entry["ok"] and ok, detail=detail or entry["detail"])
         elif kind == "sheet_doctor":
             ok, detail = sheet_doctor_ok()
             entry.update(ok=entry["ok"] and ok, detail=detail)
