@@ -1683,6 +1683,7 @@ class AttestHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"status": "ok", "version": __version__,
                                   "alerts": {"slack_webhook": st["webhook_configured"],
                                              "delivery_channel": st["delivery_channel"],
+                                             "undelivered": st["undelivered"],
                                              "last_error_alert_at": st["last_error_alert_at"],
                                              "last_down_alert_at": st["last_down_alert_at"]}})
         elif path == "/stats":

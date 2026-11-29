@@ -555,3 +555,43 @@ def test_down_cooldown_survives_restart(monkeypatch, tmp_path):
     res = a.alert_down("health", now=501.0, cooldown=900)
     assert res["sent"] is False and res["reason"] == "already_sent"
     assert sent == [], "после рестарта тревога не должна дублироваться"
+
+
+def test_failed_alert_is_kept_for_redelivery(monkeypatch, tmp_path):
+    """29.11.2026: если оба канала отказали, текст терялся — оставалась строка в логе."""
+    import json
+
+    import attest.alerts as a
+
+    monkeypatch.setattr(a, "UNDELIVERED", tmp_path / "undelivered.jsonl")
+    monkeypatch.delenv(a.ENV_KEY, raising=False)
+    monkeypatch.setattr(a, "_env_value", lambda key: "")
+    monkeypatch.setattr(a, "_post_telegram", lambda text, timeout=25: (False, "timeout"))
+    ok, why = a.post("тревога в никуда")
+    assert ok is False and why == "timeout"
+    rows = a.undelivered()
+    assert rows and rows[0]["text"] == "тревога в никуда"
+    sent = []
+    res = a.redeliver(sender=lambda text: (sent.append(text), (True, ""))[1])
+    assert res["delivered"] == 1 and res["left"] == 0
+    assert not a.undelivered()
+
+
+def test_health_exposes_undelivered_count():
+    """Если алерт не дошёл, это видно в /health до того, как спросят «почему молчало»."""
+    import json
+    import threading
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    import attest.service as service
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), service.AttestHandler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{srv.server_address[1]}/health", timeout=15) as r:
+            data = json.loads(r.read().decode())
+        assert "undelivered" in data["alerts"]
+    finally:
+        srv.shutdown()
+        srv.server_close()

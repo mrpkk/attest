@@ -72,3 +72,16 @@ def pytest_sessionfinish(session, exitstatus):  # noqa: ARG001 — нужен т
                        encoding="utf-8")
     except OSError:
         pass
+
+
+@pytest.fixture(autouse=True)
+def _isolate_alert_state(tmp_path, monkeypatch):
+    """Алерты не должны писать в реальный ~/.local/state во время тестов.
+
+    29.11.2026: тесты отказов доставки складывали «недоставленные» в настоящий файл, и мой же
+    `--redeliver` отправил четыре тестовых сообщения в Telegram владельца.
+    """
+    from attest import alerts as alerts_mod
+
+    monkeypatch.setattr(alerts_mod, "UNDELIVERED", tmp_path / "undelivered.jsonl")
+    monkeypatch.setattr(alerts_mod, "ALERT_STATE", tmp_path / "alerts.json")

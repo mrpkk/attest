@@ -109,6 +109,8 @@ def post(text: str, url: str | None = None, timeout: int = 10,
             _mark_delivered()
         log.warning("alert без webhook, отправлен в Telegram: %s (доставлено=%s %s)",
                     text[:160], ok, why)
+        if not ok:
+            _keep_undelivered(text, why)
         return ok, ("" if ok else why)
     payload = json.dumps({"text": slack_escape(text[:1900])}).encode("utf-8")
     req = urllib.request.Request(
@@ -138,6 +140,8 @@ def post(text: str, url: str | None = None, timeout: int = 10,
         log.warning("webhook %s; Telegram: %s (%s)", reason, ok2, why2)
         if ok2:
             _mark_delivered()
+        else:
+            _keep_undelivered(text, f"webhook:{reason}; telegram:{why2}")
         return ok2, ("" if ok2 else f"webhook:{reason}; telegram:{why2}")
     return False, reason
 
@@ -237,6 +241,7 @@ def status() -> dict:
             "delivery_channel": delivery_channel(),
             "last_error_alert_at": _state["sent_at"] or None,
             "last_down_alert_at": _state["down_sent_at"] or None,
+            "undelivered": len(undelivered()),
             "last_ok_at": (_state.get("last_ok_at") or _load_delivery_state()) or None,
             "last_ok_age_s": round(time.time() - (_state.get("last_ok_at") or _load_delivery_state()), 1)
             if (_state.get("last_ok_at") or _load_delivery_state()) else None}
@@ -258,14 +263,72 @@ def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="attest: алерты")
     ap.add_argument("--status", action="store_true", help="показать, настроен ли канал")
     ap.add_argument("--test", action="store_true", help="отправить тестовый алерт в канал")
+    ap.add_argument("--redeliver", action="store_true", help="повторить недоставленные алерты")
     a = ap.parse_args(argv)
     if a.status or not (a.status or a.test):
         print(_json.dumps(status(), ensure_ascii=False))
+    if a.redeliver:
+        print(_json.dumps(redeliver(), ensure_ascii=False))
+        return 0
     if a.test:
         ok, why = post("🧪 attest: тестовый алерт (проверка канала). Если видите это — алерты работают.")
         print(_json.dumps({"delivered": ok, "detail": why or "ok"}, ensure_ascii=False))
         return 0 if ok else 1
     return 0
+
+
+UNDELIVERED = Path(os.environ.get("ATTEST_UNDELIVERED")
+                    or (Path.home() / ".local" / "state" / "attest-undelivered.jsonl"))
+
+
+def _keep_undelivered(text: str, why: str) -> None:
+    """Алерт, который не дошёл ни в Slack, ни в Telegram, нельзя терять молча.
+
+    29.11.2026: при отказе обоих каналов оставалась только строка в логе. Теперь текст лежит в файле,
+    /health показывает количество, а `--redeliver` пробует отправить снова.
+    """
+    try:
+        UNDELIVERED.parent.mkdir(parents=True, exist_ok=True)
+        with UNDELIVERED.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"ts": round(time.time(), 1), "why": why, "text": text[:1500]},
+                                ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
+def undelivered(limit: int = 200) -> list[dict]:
+    rows: list[dict] = []
+    try:
+        for line in UNDELIVERED.read_text(encoding="utf-8", errors="ignore").splitlines()[-limit:]:
+            try:
+                rows.append(json.loads(line))
+            except ValueError:
+                continue
+    except OSError:
+        return []
+    return rows
+
+
+def redeliver(sender=None) -> dict:
+    """Повторить отправку накопленного. Успешные строки удаляются, остальные остаются."""
+    send = sender or (lambda text: post(text))
+    rows = undelivered()
+    ok = 0
+    left = []
+    for row in rows:
+        sent, _ = send(row.get("text") or "")
+        if sent:
+            ok += 1
+        else:
+            left.append(row)
+    try:
+        if left:
+            UNDELIVERED.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in left))
+        elif UNDELIVERED.exists():
+            UNDELIVERED.unlink()
+    except OSError:
+        pass
+    return {"tried": len(rows), "delivered": ok, "left": len(left)}
 
 
 ALERT_STATE = Path(os.environ.get("ATTEST_ALERT_STATE")
