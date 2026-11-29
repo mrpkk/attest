@@ -3636,4 +3636,4 @@ search.google.com — **200** (страницы живы, но это не вы�
 
 **Рынок (29.11.2026):** glama.ai/mcp/servers/mrpkk/attest — 200, ссылка на `/scan` в карточке есть;
 mcp.so/server/attest — 200, но ссылки на бесплатный скан **нет** (правится только через submit с
-аккаунтом); smithery.ai/server/attest — 404. Google Search Console ping — 200.
+аккаунтом); smithery.ai/server/attest — 404. Google `webmasters/tools/ping` — **404** (старый endpoint закрыт, пинговать sitemap вручную больше нельзя: остаётся IndexNow).
