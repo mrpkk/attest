@@ -53,3 +53,11 @@ def test_long_code_samples_wrap_on_mobile():
     """29.11.2026: curl-команда в <code> растягивала макет до 477px на экране 390 — страница уезжала вбок."""
     assert "overflow-wrap:anywhere" in PAGE
     assert "white-space:pre-wrap" in PAGE, "pre без переноса снова даст горизонтальный скролл"
+
+
+def test_trust_links_and_uptime_are_on_the_page():
+    """29.11.2026: перед оплатой нужны возврат, приватность, оферта и пример — одной строкой."""
+    for href in ('/refund', '/privacy', '/offer', '/docs/scan/sample.csv?ref=store', '/docs/api'):
+        assert f'href="{href}"' in PAGE, href
+    assert "automated checks in the repository" in PAGE
+    assert "up " in PAGE, "нет строки uptime"

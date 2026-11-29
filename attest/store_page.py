@@ -14,7 +14,11 @@
 никаких фреймворков и внешних шрифтов — страница весит десятки КБ.
 """
 import json
+import time
 from pathlib import Path
+
+#: Момент импорта ≈ запуск сервиса: из него считаем uptime, а не «мы стабильны» словами.
+_STARTED = time.time()
 
 
 def _card(group, title, price, note, href, cta, old="", badge=""):
@@ -56,7 +60,9 @@ def _tests_count() -> int:
 
 def store_page() -> str:
     n = _tests_count()
-    proof = (f"<b>{n:,}</b> automated checks in the repository · live <code>/health</code> and "
+    up_days = max(0, int((time.time() - _STARTED) // 86400))
+    up_note = f" · up {up_days} д" if up_days >= 1 else " · up <1 д"
+    proof = (f"<b>{n:,}</b> automated checks in the repository{up_note} · live <code>/health</code> and "
              f"<code>/scan</code> · no external scripts or fonts" if n else
              "live <code>/health</code> and <code>/scan</code> · no external scripts or fonts")
     cards = "\n".join([
@@ -314,6 +320,9 @@ __CARDS__
 <p>RTA tools: <a href="https://attest.rta.lat">attest</a> · <a href="https://karta.rta.lat">KARTA</a> ·
 <a href="https://drift.rta.lat">drift</a> · <a href="https://nidhipati.ailegal.legal">Nidhipati</a> ·
 <a href="https://pramana.ailegal.legal">PRAMANA</a></p>
+<p>Before you pay: <a href="/refund">refund policy</a> · <a href="/privacy">privacy</a> ·
+<a href="/offer">offer and requisites</a> · <a href="/docs/scan/sample.csv?ref=store">sample file</a> ·
+<a href="/docs/api">API docs</a></p>
 <p>Contact: <a href="mailto:maxim.pkk@gmail.com">maxim.pkk@gmail.com</a></p>
 </footer></div>
 </main>
