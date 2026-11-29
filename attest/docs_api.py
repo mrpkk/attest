@@ -37,6 +37,15 @@ EXTRA_ENDPOINTS = {
     "GET /metrics": "counters as JSON (requests, verdicts, feedback) — the same numbers /api/funnel shows",
     "POST /log/register": "append a statement to the transparency log (inclusion proof returned)",
     "GET /log/head": "current log head: size, root, timestamp and signature — one object to compare against",
+    # 29.11.2026: эти ручки работали, но в справочнике их не было — интегратор шёл читать исходник.
+    "POST /api/audit-intent": "заявка на аудит из формы: пишет лид, отвечает 200 без списания",
+    "POST /api/eu-ai-act/order": "заказ пакета EU AI Act: лид + ссылка на страницу товара",
+    "POST /api/mcp-security/order": "заказ MCP security pass: лид, без оплаты на этом шаге",
+    "POST /api/proof-of-place/build": "собрать proof-of-place по публичному артефакту",
+    "POST /api/proof-of-place/order": "заказ proof-of-place: лид и параметры, оплата отдельно",
+    "POST /api/trust-desk/order": "заказ Agent Trust Desk: лид, дальше переписка вручную",
+    "POST /deny": "записать отказ агента в прозрачный журнал: reason, policy_id, artifact_hash; "
+                  "401 для неверного ключа, 402 при исчерпанной бесплатной квоте",
 }
 
 LIMITS = [
@@ -52,10 +61,24 @@ ERRORS = [
             "`NOT_AN_OBJECT`), `retryable: false`, `hint` — что именно исправить"),
     ("402", "free limit reached. Body carries `free_remaining: 0`, `resets_at`, and three ways forward: "
             "`free_pack` (100 checks/30 days), `human_review` (one artifact, free), `pay_human` (99 USDC)"),
+    ("401", "`error: invalid or expired API key` — ключ неверный или истёк; `buy` ведёт на /pay. "
+            "Квота не тронута, повтор с тем же ключом бесполезен"),
+    ("405", "метод не тот: например, GET на /mcp или POST на страницу-витрину. "
+            "В ответе `error` называет правильный способ вызова"),
+    ("409", "`error: this transaction was already used` — этот tx уже дал ключ/квитанцию; "
+            "вторая выдача за ту же оплату не делается"),
     ("413", "`code: BODY_TOO_LARGE` — body larger than the limit; уменьшите артефакт, квота не тронута"),
     ("429", "rate limited — `Retry-After` в секундах, `retryable: true`; повторять после паузы, а не сразу"),
     ("404", "путь не существует. Поля: `error`, `code: NOT_FOUND`, `retryable: false`, `hint`, `path`"),
-    ("500", "`code: STORAGE_FAILED`, `retryable: true` — внутренний текст не раскрывается; детали в логах по `X-Request-ID`. internal — пришлите `X-Request-ID`, по нему находим запрос"),
+    ("422", "тело разобрано, но не проходит валидацию (например, нет `email` у /api/free-scan). "
+            "Поля ошибки называют конкретное место — исправьте и повторите"),
+    ("500", "`code: STORAGE_FAILED`, `retryable: true` — внутренний текст не раскрывается; "
+            "детали в логах по `X-Request-ID`. internal — пришлите `X-Request-ID`, по нему находим запрос"),
+    ("502", "`error: payment provider: …` — карточный провайдер не ответил; оплата не прошла, "
+            "повторите позже или заплатите USDC"),
+    ("503", "сервис временно не может выполнить шаг: `payment is not configured` (нет кошелька), "
+            "`could not check the chain` (RPC недоступен) или карточный провайдер не включён. "
+            "Квота не тронута; `Retry-After` нет — это конфигурация, а не нагрузка"),
 ]
 
 CURL = [
