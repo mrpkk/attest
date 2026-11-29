@@ -2798,6 +2798,16 @@ document.getElementById('go').onclick = async () => {{
         if not isinstance(csv_text, str):
             self._send_json(400, {"error": "csv must be a string"})
             return
+        # 29.11.2026: страница /docs/scan обещала «5 сканов в сутки на клиента», а ручка не считала
+        # ничего — можно было заливать бесконечно. Теперь обещание совпадает с поведением.
+        client = self.client_id()
+        if self.free_tier.remaining(client) <= 0:
+            self._send_json(402, {
+                "error": f"free limit reached: {self.free_tier.daily_limit} free scans per day",
+                "free_remaining": 0,
+                "hint": "новая квота — в 00:00 UTC; аудит с несколькими файлами — /plans",
+            })
+            return
         from . import free_scan
 
         try:
@@ -2823,6 +2833,7 @@ document.getElementById('go').onclick = async () => {{
         # QA-скан помечается заголовком X-Attest-QA: 1 (или ?qa=1) и в воронку не идёт.
         qa = ((self.headers.get("X-Attest-QA") or "").strip() in ("1", "true", "yes")
               or "qa=1" in (self.path or ""))
+        self.free_tier.spend(client)
         if not qa:
             METRICS.free_scan()
         message = "Request received — we will reply within one business day."

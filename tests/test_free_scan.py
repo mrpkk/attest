@@ -44,6 +44,14 @@ def paths(tmp_path, monkeypatch):
     return leads, scans
 
 
+@pytest.fixture(autouse=True)
+def _fresh_free_tier(monkeypatch):
+    """29.11.2026: free-scan теперь тратит суточную квоту — тесты не должны делить её с /verify."""
+    from attest.service import AttestHandler, FreeTier
+
+    monkeypatch.setattr(AttestHandler, "free_tier", FreeTier())
+
+
 def post(base: str, body: dict) -> tuple[int, dict]:
     req = urllib.request.Request(f"{base}/api/free-scan", data=json.dumps(body).encode(),
                                  method="POST")
@@ -226,3 +234,27 @@ def test_scan_docs_has_a_path_to_the_paid_step():
     assert "/plans?ref=docs-scan" in html
     assert "$199" in html
     assert "Within one business day" in html      # таймлайн, а не только лимиты
+
+
+def test_free_scan_respects_the_daily_limit_from_the_docs(server, paths, monkeypatch):
+    """29.11.2026: /docs/scan обещала «5 сканов в сутки», а /api/free-scan не считал ничего."""
+    from urllib import error, request
+
+    from attest.service import AttestHandler, FreeTier
+
+    # Свой счётчик: иначе тест съедает квоту общего free_tier и валит /verify-тесты.
+    monkeypatch.setattr(AttestHandler, "free_tier", FreeTier(daily_limit=5))
+
+    body = '{"email":"buyer@example.com","csv":"date,amount,asset,payee,tx_hash\\n2026-11-01,0.05,USDC,vendor,0xabc\\n"}'
+    codes = []
+    for _ in range(8):
+        req = request.Request(server + "/api/free-scan", data=body.encode(),
+                              headers={"Content-Type": "application/json", "X-Forwarded-For": "203.0.113.9"})
+        try:
+            with request.urlopen(req, timeout=10) as r:
+                codes.append(r.status)
+        except error.HTTPError as e:
+            codes.append(e.code)
+    assert codes[:5] == [200] * 5
+    assert 402 in codes, codes
+    assert codes[-1] == 402
