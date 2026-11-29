@@ -222,13 +222,18 @@ class Metrics:
         self._save_if_due()
 
     def check(self, channel: str, paid: bool, client: str | None = None,
-              agent: str | None = None) -> None:
+              agent: str | None = None, count_paid: bool = True) -> None:
+        """Учесть проверку. `count_paid=False` — когда платёж уже посчитан в payment().
+
+        29.11.2026: оплаченный вызов увеличивал `paid` дважды (payment() и check(paid=True)),
+        и `paid_actions` в воронке был вдвое больше реальных оплат.
+        """
         if not self.enabled:
             return
         key = f"{channel}:{'paid' if paid else 'free'}"
         with self._lock:
             self._bounded(self.checks, key)
-            if paid:
+            if paid and count_paid:
                 self._bounded(self.paid, channel)
             if client:
                 self._note_client(str(client))

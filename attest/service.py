@@ -2326,8 +2326,9 @@ class AttestHandler(BaseHTTPRequestHandler):
                                 payer=getattr(payment, "payer", None))
                 # 26.11.2026: оплаченная проверка не попадала в `checks` вовсе — на проде было
                 # successful_paid_actions=1 при checks_paid=0, то есть «оплата есть, проверки нет».
+                # платёж уже посчитан в METRICS.payment выше — второй раз не увеличиваем paid
                 METRICS.check(_channel, paid=True, client=self.client_id(),
-                              agent=self.headers.get("User-Agent"))
+                              agent=self.headers.get("User-Agent"), count_paid=False)
             except PaymentError as exc:
                 # 26.11.2026: молчаливый отказ кассы выглядит как «нет продаж». Тревога отдельно.
                 try:
