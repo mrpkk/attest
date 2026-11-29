@@ -354,6 +354,7 @@ point-in-time read, not a watchdog.</p>
 <h2>Next steps</h2>
 <p><a href="/docs/scan?ref=scan-page">What a spend scan checks, with limits</a> ·
 <a href="/store?ref=scan-page">All tools and prices</a> ·
+<a href="/mcp-scan-guide?ref=scan-page">How to read a scan result — the guide</a> ·
 <a href="/plans?ref=scan-page">The $19 audit — scope</a></p>
 </section>
 

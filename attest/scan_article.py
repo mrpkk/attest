@@ -77,7 +77,8 @@ code; a scan does not.</li>
 <p>Paste a server URL and get the tool list back in about thirty seconds — no account, no card:
 <a href="/scan?ref=article-mcp-scan">MCP server scan</a>. The reference on limits and the exact checks is
 <a href="/docs/scan?ref=article-mcp-scan">/docs/scan</a>; the paid audit, which reads your spend logs, is
-on <a href="/plans?ref=article-mcp-scan">/plans</a>.</p>
+on <a href="/plans?ref=article-mcp-scan">/plans</a>. Tools and prices, if you already know what you need:
+<a href="/store?ref=article-mcp-scan">/store</a>.</p>
 """
 
 FAQ = """

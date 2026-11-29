@@ -3750,3 +3750,29 @@ SLA-vs-SLO — **404** (страница переехала; не выдумыв
 **Рынок (29.11.2026):** web.dev «accessible tap targets» — 200, Baymard «product page UX» — 200,
 NN/g «touch target size» — 200, Google Core Web Vitals — 200. Все четыре сходятся: 44–48 px и отсутствие
 горизонтального скролла — минимум, а не «улучшение».
+
+## 29.11.2026 (вечер) — статья про «MCP server scan» вела на скан, а скан на статью — нет
+
+**Проверяемый пункт 1: перелинковка была односторонней.** `/mcp-scan-guide` — **200**, 10 978 Б,
+заголовок содержит запрос («MCP server scan: what it shows and what it cannot»), **936 слов**, шесть H2
+(«What an MCP server scan reads», «What it cannot show», «How to read the result», «When to scan»,
+«Scan versus audit versus vulnerability scanner», «Do it now»), FAQPage JSON-LD. Статья вела на `/scan`,
+`/docs/scan`, `/plans` с `ref=article-mcp-scan`, а **`/scan` на статью не вёл вовсе** (0 совпадений).
+Теперь на `/scan` есть «How to read a scan result — the guide» с `ref=scan-page`.
+
+**Проверяемый пункт 2: из статьи не было коммерческого пути.** Читатель, который уже понял, что ему
+нужно, уходил на `/plans`, но не на витрину с товарами. Добавлено `/store?ref=article-mcp-scan` — ref
+сохранён, источник не перетирается (проверяется тестом).
+
+**Проверяемый пункт 3: в картах поиска статья есть, и это проверено.** `/mcp-scan-guide` присутствует в
+`sitemap.xml` и в `llms.txt`; IndexNow принял `/scan` и `/mcp-scan-guide` — **HTTP 200, 2 адреса**.
+Тест поднимает локальный сервер и сверяет sitemap и llms, а не «мы отправили когда-то».
+
+**Тесты:** `test_scan_guide_linking.py` — 4 (статья ведёт на scan/docs/plans/store; скан ведёт на статью;
+ref не затирается; sitemap и llms называют гайд). Полный набор — **1230 passed, 5 skipped**.
+
+**HTTP:** `/scan` — 200, `/mcp-scan-guide` — 200, IndexNow — 200.
+
+**Рынок (29.11.2026):** Google Search Essentials — 200, IndexNow documentation — 200, llmstxt.org — 200,
+Google FAQ structured data — 200. Правило одно: страница, которую индексируют, должна быть связана с той,
+что продаёт, — иначе трафик приходит в тупик.
