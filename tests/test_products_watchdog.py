@@ -247,3 +247,22 @@ def test_cashier_200_without_product_is_not_ok():
     finally:
         pw.fetch = real_fetch
     assert res["products"]["sheet-doctor"]["ok"] is False, "200 без слова «sheet» принят за успех"
+
+
+def test_heal_tunnel_kills_a_stuck_unit():
+    """29.11.2026: cloudflared застревал в deactivating, restart висел — нужен kill + start."""
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("pw_kill", root / "scripts" / "products_watchdog.py")
+    pw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pw)
+
+    calls = []
+    states = iter([{"status": "tunnel"}, {"status": "ok"}])
+    res = pw.heal_tunnel(restart=lambda: calls.append("restart"), kill=lambda: calls.append("kill"),
+                         start=lambda: calls.append("start"),
+                         probe=lambda: next(states))
+    assert res["status"] == "ok"
+    assert calls == ["restart", "kill", "start"], calls

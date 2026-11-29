@@ -258,7 +258,7 @@ def tunnel_state(public=check_http if False else None, local=None, code=None) ->
     return {"status": "ok", "public": pub, "local": loc}
 
 
-def heal_tunnel(restart=None, probe=None) -> dict:
+def heal_tunnel(restart=None, probe=None, kill=None, start=None) -> dict:
     """Origin 200, публично 502 — это застрявший туннель: перезапуск поднимает за секунды.
 
     29.11.2026: cloudflared держал в памяти старую конфигурацию (ingressRule=28 → мёртвый 8180),
@@ -270,7 +270,22 @@ def heal_tunnel(restart=None, probe=None) -> dict:
     probe = probe or tunnel_state
     restart()
     time.sleep(8)
-    return probe()
+    state = probe()
+    if state.get("status") != "ok":
+        # 29.11.2026: cloudflared застревал в состоянии deactivating, обычный restart висел.
+        # Добиваем процесс и поднимаем заново — иначе витрина остаётся 502 до ручного вмешательства.
+        kill = kill or (lambda: subprocess.run(
+            ["systemctl", "--user", "kill", "--signal=KILL", "rta-tunnel.service"],
+            capture_output=True, text=True, timeout=30))
+        start = start or (lambda: subprocess.run(
+            ["systemctl", "--user", "start", "--no-block", "rta-tunnel.service"],
+            capture_output=True, text=True, timeout=30))
+        kill()
+        time.sleep(2)
+        start()
+        time.sleep(8)
+        state = probe()
+    return state
 
 
 def cashier_once(state_path: Path = None, send=None, heal=None) -> dict:
