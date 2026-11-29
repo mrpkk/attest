@@ -84,5 +84,9 @@ def test_every_page_module_compiles():
     """Ленивые импорты не проверяются suite — битый модуль живёт до первого запроса."""
     import py_compile
 
-    for path in sorted((ROOT / "attest").glob("*.py")):
-        py_compile.compile(str(path), doraise=True, cfile=str(ROOT / "tests" / f".{path.stem}.pyc"))
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        for path in sorted((ROOT / "attest").glob("*.py")):
+            # 29.11.2026: писали .pyc в tests/ — они попадали в git status и в grep по тестам.
+            py_compile.compile(str(path), doraise=True, cfile=str(Path(tmp) / f"{path.stem}.pyc"))
