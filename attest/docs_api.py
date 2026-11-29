@@ -112,14 +112,35 @@ def openapi_paths() -> list[str]:
     return sorted(out)
 
 
-def page_html() -> str:
+def limits_from_code() -> list[tuple[str, str]]:
+    """Лимиты из констант: 256 КБ было вписано руками, а сервис принимает 512 КБ.
+
+    29.11.2026: занижённый лимит — не ложь клиенту, но и не правда: интегратор режет тело
+    до 256 КБ без причины. Числа должны приходить из кода, как и на /docs/scan.
+    """
+    from .service import DEFAULT_FREE_DAILY, MAX_BODY_BYTES
+
+    kb = MAX_BODY_BYTES // 1024
+    rows = [(k, v) for k, v in LIMITS]
+    fixed = []
+    for key, value in rows:
+        if key == "Free checks":
+            value = f"{DEFAULT_FREE_DAILY} per day per client, no signup"
+        elif key == "Request body":
+            value = f"{kb} KB maximum for /verify"
+        fixed.append((key, value))
+    return fixed
+
+
+def page_html(limits: list[tuple[str, str]] | None = None) -> str:
     schema_rows = "".join(
         f"<tr><td><code>{p}</code></td><td>см. <a href='/openapi.json'>openapi.json</a></td></tr>"
         for p in openapi_paths())
     extra_rows = "".join(
         f"<tr><td><code>{path}</code></td><td>{desc}</td></tr>"
         for path, desc in EXTRA_ENDPOINTS.items())
-    limit_rows = "".join(f"<tr><td>{k}</td><td>{v}</td></tr>" for k, v in LIMITS)
+    limit_rows = "".join(f"<tr><td>{k}</td><td>{v}</td></tr>"
+                         for k, v in (limits or limits_from_code()))
     error_rows = "".join(f"<tr><td><code>{code}</code></td><td>{text}</td></tr>"
                          for code, text in ERRORS)
     curl_blocks = "".join(
