@@ -62,10 +62,22 @@ def run_once(state_path: Path = STATE, base: str = BASE, probes=None,
 
     if status == "down" and previous != "down":
         detail = ", ".join(f"{p} → {c}" for p, c in res["bad"].items())
-        sent = sender(f"🔴 attest недоступен: {detail}. Проверить: "
-                      f"systemctl status attest; journalctl -u attest -n 40")
+        if send is None:
+            # 30.11.2026: сторож слал текст напрямую и не звал alert_down — из-за этого /health
+            # показывал last_down_alert_at: null, хотя сайт лежал (530 29.11). Вызываем общий канал,
+            # чтобы состояние в /health было правдой, а не «алертов не было».
+            sent = alerts.alert_down(detail, url=None)
+            sent = (bool(sent.get("sent")), sent.get("reason", ""))
+        else:
+            sent = sender(f"🔴 attest недоступен: {detail}. Проверить: "
+                          f"systemctl status attest; journalctl -u attest -n 40")
     elif status == "ok" and previous == "down":
         sent = sender("🟢 attest снова отвечает 200.")
+        try:
+            # Сброс cooldown: иначе следующее падение в течение 15 минут останется без тревоги.
+            alerts.reset()
+        except Exception:  # noqa: BLE001 — сброс не должен ломать сторож
+            pass
 
     state.update({"status": status, "checked_at": int(time.time()),
                   "results": res["results"]})
