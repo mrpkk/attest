@@ -1038,6 +1038,12 @@ def resolve_manifest(name: str) -> Path | None:
 #: Копию не держим (иначе две правды), путь можно переопределить через DATA_RESCUE_STATUS.
 DATA_RESCUE_DEMO_DEFAULT = Path("/media/Sruti/iamthat/work/sales/data-rescue/toolkit/demo/before_after.html")
 DATA_RESCUE_STATUS_DEFAULT = Path("/media/Sruti/iamthat/work/sales/data-rescue/toolkit/public/status.html")
+#: Примеры «до/после». Только эти имена: путь из URL не должен стать путём в файловой системе.
+DATA_RESCUE_SAMPLES = {
+    "messy.csv": ("text/csv; charset=utf-8", "/media/Sruti/iamthat/work/sales/data-rescue/toolkit/samples/messy.csv"),
+    "messy_clean.csv": ("text/csv; charset=utf-8", "/media/Sruti/iamthat/work/sales/data-rescue/toolkit/samples/messy_clean.csv"),
+    "report.json": ("application/json", "/media/Sruti/iamthat/work/sales/data-rescue/toolkit/samples/report.json"),
+}
 
 
 def data_rescue_status_path() -> Path:
@@ -2025,6 +2031,8 @@ class AttestHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
         elif path.rstrip("/").endswith("/data-rescue/status"):
             self._serve_data_rescue_status()
+        elif "/data-rescue/samples/" in path.rstrip("/"):
+            self._serve_data_rescue_sample(path.rstrip("/").rsplit("/", 1)[-1])
         elif path.lstrip("/") in MANIFEST_FILES:
             self._serve_manifest(path.lstrip("/"))
         else:
@@ -3515,6 +3523,34 @@ document.getElementById('go').onclick = async () => {{
         self.send_response(200)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "public, max-age=300")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _serve_data_rescue_sample(self, name: str) -> None:
+        """Пример «до/после»: отдаём файл по белому списку, а не по пути из URL.
+
+        29.11.2026: страница статуса обещала `samples/messy.csv`, а по ссылке был 404.
+        """
+        spec = DATA_RESCUE_SAMPLES.get(name)
+        if not spec:
+            # 29.11.2026: 404 кэшировался на 4 часа, и исправленный роут оставался «не найден».
+            self._send_json(404, self._err_body("SAMPLE_NOT_FOUND", f"no sample named {name!r}",
+                                                hint="доступны: " + ", ".join(DATA_RESCUE_SAMPLES)),
+                            extra_headers={"Cache-Control": "no-store"})
+            return
+        mime, file_path = spec
+        try:
+            body = Path(file_path).read_bytes()
+        except OSError:
+            self._send_json(503, self._err_body("SAMPLE_UNAVAILABLE", "sample is not readable on this host",
+                                                hint="проверьте наличие samples/ в репозитории data-rescue"),
+                            extra_headers={"Cache-Control": "no-store"})
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Disposition", f'attachment; filename="{name}"')
         self.send_header("Cache-Control", "public, max-age=300")
         self.end_headers()
         self.wfile.write(body)

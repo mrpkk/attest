@@ -72,7 +72,9 @@ ERRORS = [
             "вторая выдача за ту же оплату не делается"),
     ("413", "`code: BODY_TOO_LARGE` — body larger than the limit; уменьшите артефакт, квота не тронута"),
     ("429", "rate limited — `Retry-After` в секундах, `retryable: true`; повторять после паузы, а не сразу"),
-    ("404", "путь не существует. Поля: `error`, `code: NOT_FOUND`, `retryable: false`, `hint`, `path`"),
+    ("404", "путь не существует. Поля: `error`, `code: NOT_FOUND`, `retryable: false`, `hint`, `path`. "
+            "Для примеров data-rescue: `SAMPLE_NOT_FOUND` (404, `no-store` — ошибка не кэшируется) и "
+            "`SAMPLE_UNAVAILABLE` (503 — файл есть в списке, но не читается на этом хосте)"),
     ("422", "тело разобрано, но не проходит валидацию (например, нет `email` у /api/free-scan). "
             "Поля ошибки называют конкретное место — исправьте и повторите"),
     ("500", "`code: STORAGE_FAILED`, `retryable: true` — внутренний текст не раскрывается; "
