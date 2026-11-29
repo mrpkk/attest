@@ -47,3 +47,9 @@ def test_page_weight_budget():
     assert len(PAGE.encode()) < 60_000, f"страница потяжелела: {len(PAGE.encode())} Б"
     assert "fonts.googleapis" not in PAGE and "fonts.gstatic" not in PAGE
     assert not re.search(r'<script[^>]+src="https?://', PAGE), "внешний скрипт — лишний запрос"
+
+
+def test_long_code_samples_wrap_on_mobile():
+    """29.11.2026: curl-команда в <code> растягивала макет до 477px на экране 390 — страница уезжала вбок."""
+    assert "overflow-wrap:anywhere" in PAGE
+    assert "white-space:pre-wrap" in PAGE, "pre без переноса снова даст горизонтальный скролл"

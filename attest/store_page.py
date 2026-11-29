@@ -136,6 +136,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 a{color:var(--acc);text-decoration:none}
 a:hover{text-decoration:underline}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+/* 29.11.2026: длинная curl-команда в <code> растягивала макет до 477px на экране 390 —
+   страница уезжала вбок. Переносим длинные токены, а не прячем их. */
+code,pre{overflow-wrap:anywhere;word-break:break-word}
+pre{white-space:pre-wrap}
 .skip{position:absolute;left:-999px}
 .skip:focus{left:12px;top:12px;background:var(--panel);padding:8px 12px;border-radius:8px;z-index:50}
 header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);
