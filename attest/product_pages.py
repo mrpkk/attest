@@ -469,7 +469,7 @@ or a table you keep by hand. One row per transaction.</p>
 <tr><td><code>payee</code></td><td>Who received it</td></tr>
 <tr><td><code>tx_hash</code></td><td>The transaction, if there is one</td></tr>
 </table>
-<p class="meta">No file at hand? <a download="sample-spend.csv" href="data:text/csv;charset=utf-8,date%2Camount%2Casset%2Cpayee%2Ctx_hash%0A2026-11-01%2C0.42%2CUSDC%2Capi.vendor.example%2C0xaa11%0A2026-11-01%2C0.42%2CUSDC%2Capi.vendor.example%2C0xaa11%0A2026-11-02%2C1.10%2CUSDC%2Csearch.provider.example%2C0xbb22%0A2026-11-03%2C0.00%2CUSDC%2Cfailed.vendor.example%2Cfailed">Download a synthetic sample (4 rows, including one duplicate)</a> — it shows the format, nothing of ours.</p>
+<p class="meta">No file at hand? <a download="sample-spend.csv" href="data:text/csv;charset=utf-8,date%2Camount%2Casset%2Cpayee%2Ctx_hash%0A2026-11-01%2C0.42%2CUSDC%2Capi.vendor.example%2C0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%0A2026-11-01%2C0.42%2CUSDC%2Capi.vendor.example%2C0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb%0A2026-11-02%2C0.05%2CUSDC%2Capi.other.example%2C0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc%0A2026-11-03%2C1.00%2CUSDC%2Capi.vendor.example%2C0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd%0A2026-11-04%2Cerror%2CUSDC%2Capi.other.example%2C0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee%0A2026-11-05%2C0.10%2CUSDC%2Capi.vendor.example%2C0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff%0A">Download a synthetic sample (6 rows, including one duplicate)</a> — it shows the format, nothing of ours.</p>
 <p class="meta">These are the columns that make the scan cheap, not a requirement: a file without them
 is still read, and the reply says what could not be checked. Up to 200 KB, header row included.
 Nothing about your file is published; it is read for this scan and kept private.</p>
@@ -708,7 +708,7 @@ you would send yours. This file is invented for the example; no customer data is
   -d "{\"email\": \"you@example.com\", \"csv\": $(python3 -c 'import json;print(json.dumps(open(\"sample.csv\").read()))' 2>/dev/null || echo '\"…\"')}"</code></pre>
 
 <h2>Example of what a reply looks like</h2>
-<pre><code>Read: 4 rows, columns: date,amount,asset,payee,tx_hash
+<pre><code>Read: 6 rows, columns: date,amount,asset,payee,tx_hash
 Found: 1 duplicate (0.42 USDC to api.vendor.example, same day, two hashes present)
 Cannot say: whether the second call was a retry — the log has no status column
 Next: with a month of rows and statuses, the $199 audit can tie each finding to a row.</code></pre>
