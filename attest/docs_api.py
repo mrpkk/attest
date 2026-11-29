@@ -97,7 +97,9 @@ CURL = [
     ("Transparency log head", """curl -s https://attest.rta.lat/log/head"""),
     ("Free spend scan (short CSV)", """curl -s -X POST https://attest.rta.lat/api/free-scan \\
   -H 'content-type: application/json' \\
-  -d '{"email":"you@example.com","csv":"date,amount,asset,payee,tx_hash\\n2026-11-01,0.42,USDC,api.vendor.example,0xaaa\\n"}'"""),
+  -d '{"email":"YOUR_EMAIL","csv":"date,amount,asset,payee,tx_hash\\n2026-11-01,0.42,USDC,api.vendor.example,0xaaa\\n"}'"""),
+# 29.11.2026: `you@example.com` в примере Cloudflare заменял на «[email protected]» — копипаста
+# давала невалидный адрес. Плейсхолдер без «@» маскировка не трогает.
     ("Verify a receipt without trusting us", """curl -s -X POST https://attest.rta.lat/api/receipt/verify \\
   -H 'content-type: application/json' \\
   -d '{"receipt": {"paste": "the receipt from /api/receipt/issue"}}'"""),

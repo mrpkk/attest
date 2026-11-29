@@ -3803,3 +3803,33 @@ Channel Vault — waitlist подтверждён, founding audit, Drift, KARTA)
 **Рынок (29.11.2026):** web.dev Core Web Vitals — 200, Google SRE «Alerting on SLOs» — 200,
 monitoruptime.com/blog (статья про health-checks) — **404** (мёртвая ссылка, не цитирую). Правило: один
 список того, что продаётся, и один сторож на него — иначе часть витрины не наблюдает никто.
+
+## 29.11.2026 (вечер) — пример curl в /docs/api ломался при копипасте
+
+**Проверяемый пункт 1: нашёл, что пример нерабочий — не в теории, а при копировании.** В примере
+`/api/free-scan` стояло `"email":"you@example.com"`, и **Cloudflare подменял его на «[email protected]»**
+(`email-protection`, 1 совпадение в HTML). Клиент копировал строку, вставлял в терминал и получал
+невалидный адрес. Теперь плейсхолдер `YOUR_EMAIL` — маскировка его не трогает; живьём: `email-protection`
+— **0**, `YOUR_EMAIL` — **1**.
+
+**Проверяемый пункт 2: примеры действительно отвечают.** Живой прогон всех публичных путей из документа:
+`/health`, `/log/head`, `/api/funnel`, `/metrics`, `/stats`, `/docs/api`, `/docs/scan`, `/refund`, `/pay` —
+**200**. `POST /verify` с телом из примера возвращает verdict и trust_score (проверяется тестом на своём
+сервере, без сети).
+
+**Проверяемый пункт 3: документ полон — проверил по коду, а не по ощущению.** `/docs/api` — **200**,
+12 697 Б, разделы Endpoints / Limits / Errors / Copy-paste examples / Verify without trusting us;
+10 путей, 8 примеров. Семь «заказных» эндпоинтов (`/api/audit-intent`, `…/eu-ai-act/order`,
+`…/mcp-security/order`, `…/proof-of-place/order`, `…/proof-of-place/build`, `…/trust-desk/order`,
+`/api/funnel`) в документе **уже есть** — живьём: заявка отвечает **204**, заказы без оплаты — **402**,
+`/api/funnel` — **200**.
+
+**Тесты:** `test_docs_api_examples.py` — 3 (в странице нет маскируемого email; `/health` и `/log/head`
+отдают JSON; пример `/verify` даёт вердикт). Полный набор — **1233 passed, 5 skipped** (первый прогон во
+время рестарта сервиса дал 2 ложных падения — сеть/порт; повтор чистый).
+
+**HTTP:** `/docs/api` 200, 9 публичных путей 200.
+
+**Рынок (29.11.2026):** Stripe API docs — 200, OpenAPI spec — 200, RFC 9457 (Problem Details для ошибок) —
+200, Google Search docs — 200. Правило: пример в документации — это код, его проверяют прогоном, а не
+глазами.
