@@ -133,3 +133,16 @@ def store(raw: str, meta: dict[str, object], leads_path: Path, scans_dir: Path) 
     with leads_path.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(record, ensure_ascii=False) + "\n")
     return request_id
+
+
+#: Синтетический пример для /docs/scan: один дубль и одна строка «упало, но списано».
+#: Никаких реальных адресов и имён: только вымышленный vendor и tx_hash-заглушки.
+SAMPLE_CSV = (
+    "date,amount,asset,payee,tx_hash\n"
+    "2026-11-01,0.42,USDC,api.vendor.example,0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+    "2026-11-01,0.42,USDC,api.vendor.example,0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
+    "2026-11-02,0.05,USDC,api.other.example,0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n"
+    "2026-11-03,1.00,USDC,api.vendor.example,0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n"
+    "2026-11-04,error,USDC,api.other.example,0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\n"
+    "2026-11-05,0.10,USDC,api.vendor.example,0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\n"
+)

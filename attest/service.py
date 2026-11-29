@@ -1863,6 +1863,9 @@ class AttestHandler(BaseHTTPRequestHandler):
                 self._send_html(page_path.read_text(encoding="utf-8"))
             else:
                 self._send_json(404, {"error": "offline page is not built"})
+        elif path == "/docs/scan/sample.csv":
+            from .free_scan import SAMPLE_CSV
+            self._send(200, SAMPLE_CSV.encode("utf-8"), "text/csv; charset=utf-8")
         elif path == "/refund":
             from .refund_page import REFUND_HTML
             self._send_html(REFUND_HTML, cache_seconds=300)

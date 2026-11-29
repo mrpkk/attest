@@ -681,6 +681,15 @@ the checks themselves are not an automated verdict, and there is no score.</p>
 <li>No account, no GitHub access, no card. Nothing from your file is published.</li>
 </ul>
 
+<h2>Try it with a sample file</h2>
+<p>Download a synthetic spend log with one duplicate and one failed-but-billed row, then send it the same way
+you would send yours. This file is invented for the example; no customer data is inside.</p>
+<p><a class="btn small" href="/docs/scan/sample.csv?ref=docs-scan">Download sample.csv</a>
+<span class="meta">5 columns, 6 rows, ~300 bytes</span></p>
+<pre><code>curl -s -X POST https://attest.rta.lat/api/free-scan \
+  -H 'content-type: application/json' \
+  -d "{\"email\": \"you@example.com\", \"csv\": $(python3 -c 'import json;print(json.dumps(open(\"sample.csv\").read()))' 2>/dev/null || echo '\"…\"')}"</code></pre>
+
 <h2>Example of what a reply looks like</h2>
 <pre><code>Read: 4 rows, columns: date,amount,asset,payee,tx_hash
 Found: 1 duplicate (0.42 USDC to api.vendor.example, same day, two hashes present)
