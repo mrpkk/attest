@@ -174,9 +174,12 @@ def check_products() -> dict:
             ok, detail = sheet_doctor_ok()
             entry.update(ok=entry["ok"] and ok, detail=detail)
         elif kind == "not_built":
-            # Касса отдаёт страницу, но продукта нет: это честное состояние,
-            # а не сбой. Следим только за тем, чтобы не начали продавать молча.
-            entry["detail"] = "продукт не собран — продажа только через waitlist"
+            # 29.11.2026: касса продавала несуществующий продукт. Честное состояние — страница
+            # с «не продаётся», и именно его проверяем; кнопка оплаты здесь = сбой, а не успех.
+            waitlist = "не продаётся" in body.lower() or "waitlist" in body.lower()
+            entry["ok"] = entry["ok"] and waitlist
+            entry["detail"] = ("waitlist подтверждён" if waitlist
+                               else "продукт не собран, но касса принимает оплату")
         results[slug] = entry
     broken = {slug: e for slug, e in results.items() if not e["ok"] and e["kind"] != "not_built"}
     return {"products": results, "broken": broken, "ok": not broken}
