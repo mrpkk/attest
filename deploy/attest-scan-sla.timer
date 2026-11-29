@@ -1,0 +1,10 @@
+[Unit]
+Description=attest: проверка просроченных заявок /docs/scan каждые 2 часа
+
+[Timer]
+OnBootSec=20min
+OnUnitActiveSec=2h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

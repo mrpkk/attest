@@ -1,0 +1,8 @@
+[Unit]
+Description=attest: SLA бесплатного скана (обещание /docs/scan — ответ за рабочий день)
+After=attest.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/media/Sruti/iamthat/work/sales/attest
+ExecStart=/usr/bin/python3 scripts/scan_sla.py

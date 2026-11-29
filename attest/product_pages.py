@@ -673,6 +673,9 @@ the checks themselves are not an automated verdict, and there is no score.</p>
 
 <h2>Limits, exactly</h2>
 <p><b>Free limit: __FREE_LIMIT__ scans per day per client.</b> Counted from the first call of the day (UTC).</p>
+<p>When you get the answer: <b>within one business day</b> — 24 hours, weekends excluded. Sent Friday evening,
+it is answered on Monday; sent on a Russian public holiday, on the next working day. This is a person
+reading your file, not a script, and there is no automatic verdict.</p>
 <ul>
 <li>One file, up to <b>__MAX_KB__ KB</b>, header row included.</li>
 <li>One file per request; asks for more than that are read in turn, not in parallel.</li>
