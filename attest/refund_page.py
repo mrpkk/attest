@@ -47,5 +47,5 @@ days. We do not deduct a "processing fee".</p>
 change the rules depending on the mood. The table above is the whole policy.</p>
 
 <p class="s">Related: <a href="/offer">offer and requisites</a> · <a href="/privacy">privacy</a> ·
-<a href="/docs/scan">what the free scan checks</a></p>
+<a href="/docs/scan?ref=refund">what the free scan checks</a></p>
 </body></html>"""
