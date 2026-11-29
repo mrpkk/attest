@@ -20,6 +20,36 @@ from pathlib import Path
 #: Момент импорта ≈ запуск сервиса: из него считаем uptime, а не «мы стабильны» словами.
 _STARTED = time.time()
 
+#: Пауза, после которой считаем, что сервис лежал: 5 минут. uptime врёт, если считать его
+#: от старта процесса — после каждого рестарта «up <1 д» при живом месяцами сайте.
+GAP_SECONDS = 300
+
+
+def uptime_since(path: Path | None = None, now: float | None = None) -> float:
+    """Начало непрерывной работы: сохраняется между рестартами, сбрасывается после простоя.
+
+    29.11.2026: `/store` показывал «up <1 д» сразу после перезапуска, хотя сайт работал неделями,
+    и наоборот — не замечал часового падения туннеля. Теперь считается по отметкам: пока разрывы
+    меньше 5 минут, начало работы переносится; разрыв больше — начинается новый отсчёт.
+    """
+    now = time.time() if now is None else now
+    path = path or (Path(__file__).resolve().parents[1] / "data" / "uptime.json")
+    since, last = _STARTED, 0.0
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        since, last = float(data.get("since") or _STARTED), float(data.get("last_seen") or 0)
+    except (OSError, ValueError):
+        pass
+    if last and now - last > GAP_SECONDS:
+        since = now  # был простой — старый отсчёт не годится
+    since = min(since, now)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"since": since, "last_seen": now}), encoding="utf-8")
+    except OSError:
+        pass
+    return since
+
 
 def _card(group, title, price, note, href, cta, old="", badge=""):
     old_html = f"<s>{old}</s> " if old else ""
@@ -60,8 +90,9 @@ def _tests_count() -> int:
 
 def store_page() -> str:
     n = _tests_count()
-    up_days = max(0, int((time.time() - _STARTED) // 86400))
-    up_note = f" · up {up_days} д" if up_days >= 1 else " · up <1 д"
+    up_days = max(0, int((time.time() - uptime_since()) // 86400))
+    # Английская страница — английский счётчик: «up 3 д» читается как опечатка.
+    up_note = f" · up {up_days} day{'s' if up_days != 1 else ''}" if up_days >= 1 else " · up less than a day"
     proof = (f"<b>{n:,}</b> automated checks in the repository{up_note} · live <code>/health</code> and "
              f"<code>/scan</code> · no external scripts or fonts" if n else
              "live <code>/health</code> and <code>/scan</code> · no external scripts or fonts")
@@ -156,7 +187,7 @@ header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);
 .nav-links{display:flex;gap:16px;align-items:center;font-size:14px}
 .nav-links a{color:var(--txt)}
 .icon{background:none;border:1px solid var(--line);color:var(--txt);border-radius:10px;
-  width:38px;height:38px;cursor:pointer;font-size:16px}
+  width:44px;height:44px;cursor:pointer;font-size:18px}
 .hero{padding:72px 0 36px}
 .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);
@@ -190,7 +221,8 @@ h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.6px;margin:0 0 8px}
 .sub{color:var(--mut);margin:0 0 22px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
 .tab{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:999px;
-  padding:8px 14px;font-size:14px;cursor:pointer}
+  min-height:44px;padding:10px 16px;font-size:14px;cursor:pointer;
+  display:inline-flex;align-items:center}
 .tab.active{background:var(--txt);color:var(--bg);border-color:var(--txt)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .card{background:color-mix(in srgb, var(--panel) 94%, transparent);border:1px solid var(--line);
