@@ -309,10 +309,19 @@ def undelivered(limit: int = 200) -> list[dict]:
     return rows
 
 
-def redeliver(sender=None) -> dict:
-    """Повторить отправку накопленного. Успешные строки удаляются, остальные остаются."""
+#: Алерт старше этого не переотправляем: тревога «сломано» из прошлого часа после восстановления
+#: вводит в заблуждение сильнее, чем молчание. Такие строки списываются как устаревшие.
+UNDELIVERED_TTL_SECONDS = 6 * 3600
+
+
+def redeliver(sender=None, now: float | None = None,
+              ttl: int = UNDELIVERED_TTL_SECONDS) -> dict:
+    """Повторить отправку накопленного. Успешные и устаревшие строки удаляются, остальные остаются."""
     send = sender or (lambda text: post(text))
+    now = time.time() if now is None else now
     rows = undelivered()
+    stale = [r for r in rows if now - float(r.get("ts") or 0) > ttl]
+    rows = [r for r in rows if now - float(r.get("ts") or 0) <= ttl]
     ok = 0
     left = []
     for row in rows:
@@ -328,7 +337,7 @@ def redeliver(sender=None) -> dict:
             UNDELIVERED.unlink()
     except OSError:
         pass
-    return {"tried": len(rows), "delivered": ok, "left": len(left)}
+    return {"tried": len(rows), "delivered": ok, "left": len(left), "stale_dropped": len(stale)}
 
 
 ALERT_STATE = Path(os.environ.get("ATTEST_ALERT_STATE")

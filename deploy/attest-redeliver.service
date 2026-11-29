@@ -1,0 +1,7 @@
+[Unit]
+Description=attest: переотправка недоставленных алертов (TTL 6 часов)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/media/Sruti/iamthat/work/sales/attest
+ExecStart=/usr/bin/python3 -m attest.alerts --redeliver

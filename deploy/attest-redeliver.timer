@@ -1,0 +1,10 @@
+[Unit]
+Description=attest: повтор алертов каждые 30 минут
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
