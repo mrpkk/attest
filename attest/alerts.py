@@ -159,13 +159,14 @@ def alert_errors(count: int = 1, now: float | None = None,
     29.11.2026: в алерте не было ни пути, ни кода — в 3 утра «5 ошибок 5xx» не говорит, где искать.
     `reason` приходит из `_send_json` («GET /api/scan → 500»).
     """
+    _hydrate()
     now = time.time() if now is None else now
     recent = [t for t in _state["errors"] if now - t <= ERROR_WINDOW_SECONDS]
     recent.extend([now] * max(1, int(count)))
     _state["errors"] = recent
     if len(recent) < threshold:
         return {"sent": False, "reason": "below_threshold", "errors": len(recent)}
-    if now - _state["sent_at"] < ERROR_WINDOW_SECONDS:
+    if _state["sent_at"] and now - _state["sent_at"] < ERROR_WINDOW_SECONDS:
         return {"sent": False, "reason": "already_sent", "errors": len(recent)}
     where = f" Последняя: {reason[:120]}." if reason else ""
     ok, why = post(
@@ -173,6 +174,7 @@ def alert_errors(count: int = 1, now: float | None = None,
         f"Проверить: https://attest.rta.lat/stats и journalctl -u attest", url=url)
     if ok:
         _state["sent_at"] = now
+    _save_state()
     return {"sent": ok, "errors": len(recent), "reason": why or "sent"}
 
 
@@ -183,13 +185,15 @@ def alert_down(reason: str = "", now: float | None = None,
     Отдельный счётчик от алертов 5xx: падение сервиса и всплеск ошибок — разные события,
     и глушить одно другим нельзя.
     """
+    _hydrate()
     now = time.time() if now is None else now
-    if now - _state["down_sent_at"] < cooldown:
+    if _state["down_sent_at"] and now - _state["down_sent_at"] < cooldown:
         return {"sent": False, "reason": "already_sent"}
     ok, why = post(f"🔴 attest DOWN: {reason[:160] or 'health недоступен'} · "
                    f"проверить: systemctl --user status attest, journalctl -u attest", url=url)
     if ok:
         _state["down_sent_at"] = now
+    _save_state()
     return {"sent": ok, "reason": why or "sent"}
 
 
@@ -268,6 +272,45 @@ ALERT_STATE = Path(os.environ.get("ATTEST_ALERT_STATE")
                    or (Path.home() / ".local" / "state" / "attest-alerts.json"))
 
 
+_hydrated = False
+
+
+def _hydrate() -> None:
+    """Поднять счётчики с диска: без этого перезапуск обнулял окно 5xx и кулдаун.
+
+    29.11.2026: сервис, который падает после 4 ошибок и поднимается, никогда не доходил до порога 5 —
+    тревога молчала ровно в самом плохом сценарии.
+    """
+    global _hydrated
+    if _hydrated:
+        return
+    _hydrated = True
+    try:
+        data = json.loads(ALERT_STATE.read_text())
+    except (OSError, ValueError, TypeError):
+        return
+    try:
+        _state["errors"] = [float(t) for t in data.get("errors") or []][-50:]
+        _state["sent_at"] = float(data.get("sent_at") or 0.0)
+        _state["down_sent_at"] = float(data.get("down_sent_at") or 0.0)
+        _state["last_ok_at"] = float(data.get("last_ok_at") or 0.0)
+    except (ValueError, TypeError):
+        pass
+
+
+def _save_state() -> None:
+    try:
+        ALERT_STATE.parent.mkdir(parents=True, exist_ok=True)
+        ALERT_STATE.write_text(json.dumps({
+            "last_ok_at": _state.get("last_ok_at", 0.0),
+            "sent_at": _state.get("sent_at", 0.0),
+            "down_sent_at": _state.get("down_sent_at", 0.0),
+            "errors": _state.get("errors", [])[-50:],
+        }))
+    except OSError:
+        pass
+
+
 def _load_delivery_state() -> float:
     try:
         data = json.loads(ALERT_STATE.read_text())
@@ -277,11 +320,8 @@ def _load_delivery_state() -> float:
 
 
 def _save_delivery_state(ts: float) -> None:
-    try:
-        ALERT_STATE.parent.mkdir(parents=True, exist_ok=True)
-        ALERT_STATE.write_text(json.dumps({"last_ok_at": ts}))
-    except OSError:
-        pass
+    _state["last_ok_at"] = ts
+    _save_state()
 
 
 def _mark_delivered() -> None:

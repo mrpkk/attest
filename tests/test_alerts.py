@@ -518,3 +518,40 @@ def test_delivery_channel_is_named(monkeypatch):
     assert a.delivery_channel() == "telegram"
     monkeypatch.setattr(a, "_env_value", lambda key: "")
     assert a.delivery_channel() == "none"
+
+
+def test_error_window_survives_restart(monkeypatch, tmp_path):
+    """29.11.2026: перезапуск обнулял окно 5xx — сервис, падающий после 4 ошибок, не доходил до порога."""
+    import json
+
+    import attest.alerts as a
+
+    state_file = tmp_path / "alerts.json"
+    monkeypatch.setattr(a, "ALERT_STATE", state_file)
+    monkeypatch.setattr(a, "_state", {"sent_at": 0.0, "errors": [], "down_sent_at": 0.0, "last_ok_at": 0.0})
+    monkeypatch.setattr(a, "_hydrated", False)
+    state_file.write_text(json.dumps({"errors": [100.0, 101.0, 102.0, 103.0], "sent_at": 0.0}))
+
+    sent = []
+    monkeypatch.setattr(a, "post", lambda text, url=None, **kw: (sent.append(text), (True, ""))[1])
+    res = a.alert_errors(now=104.0, reason="GET /x → 500")
+    assert res["sent"] is True and len(sent) == 1
+    saved = json.loads(state_file.read_text())
+    assert saved["sent_at"] == 104.0, "кулдаун не сохранён — после рестарта будет второй алерт"
+
+
+def test_down_cooldown_survives_restart(monkeypatch, tmp_path):
+    import json
+
+    import attest.alerts as a
+
+    state_file = tmp_path / "alerts.json"
+    monkeypatch.setattr(a, "ALERT_STATE", state_file)
+    monkeypatch.setattr(a, "_state", {"sent_at": 0.0, "errors": [], "down_sent_at": 0.0, "last_ok_at": 0.0})
+    monkeypatch.setattr(a, "_hydrated", False)
+    state_file.write_text(json.dumps({"down_sent_at": 500.0}))
+    sent = []
+    monkeypatch.setattr(a, "post", lambda text, url=None, **kw: (sent.append(text), (True, ""))[1])
+    res = a.alert_down("health", now=501.0, cooldown=900)
+    assert res["sent"] is False and res["reason"] == "already_sent"
+    assert sent == [], "после рестарта тревога не должна дублироваться"
