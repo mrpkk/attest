@@ -1,97 +1,1007 @@
 {
-  "openapi": "3.1.0",
-  "info": {
-    "title": "attest — trust layer for AI agent artifacts",
-    "version": "0.2.0",
-    "description": "Check an agent artifact before you accept it or pay for it. Rule-based, no LLM: the same artifact always yields the same verdict. What is checked: JSON Schema conformance (when a schema is supplied), hollow content (empty values, duplicate items, placeholders, truncation), prompt-injection and exfiltration patterns in any field, and — only when both `mandate` and `action` are supplied — whether the mandate permitted the spend (amount, payee, audience, currency, time window, intent). The response verdict record is signed with Ed25519; the request itself is not signature-checked and replay is not detected. Free daily quota per address, then per-call payment over x402 (USDC on Base); the live quota and price are in GET /pricing."
-  },
-  "paths": {
-    "/verify": {
-      "post": {
-        "summary": "Verify an agent artifact",
-        "description": "Returns a deterministic verdict: `accept`, `review` or `reject`, plus a 0-100 trust score, concrete findings and the signed verdict record.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "artifact": {
-                    "description": "The agent artifact: object, array or JSON string."
-                  },
-                  "schema": {
-                    "type": "object",
-                    "description": "Optional JSON Schema the artifact must satisfy. Without it, conformance is not checked."
-                  },
-                  "source": {
-                    "type": "string",
-                    "description": "Where the artifact came from; recorded in the attestation."
-                  },
-                  "generation": {
-                    "type": "object",
-                    "description": "Optional generation context used to bind the artifact to a chain: model, model_version, prompt, parameters, generated_at, generator, generator_version."
-                  },
-                  "mandate": {
-                    "type": "object",
-                    "description": "Optional signed spend mandate: payee_id, audience, max_amount_minor, currency, valid_from, valid_until, allowed_intents. Checked only together with `action`."
-                  },
-                  "action": {
-                    "type": "object",
-                    "description": "Optional proposed action checked against the mandate: intent, payee_id, audience, amount_minor, currency, at."
-                  }
-                },
-                "required": [
-                  "artifact"
-                ]
-              }
-            }
-          }
+ "openapi": "3.1.0",
+ "info": {
+  "title": "attest — trust layer for AI agent artifacts",
+  "version": "0.2.0",
+  "description": "Check an agent artifact before you accept it or pay for it. Rule-based, no LLM: the same artifact always yields the same verdict. What is checked: JSON Schema conformance (when a schema is supplied), hollow content (empty values, duplicate items, placeholders, truncation), prompt-injection and exfiltration patterns in any field, and — only when both `mandate` and `action` are supplied — whether the mandate permitted the spend (amount, payee, audience, currency, time window, intent). The response verdict record is signed with Ed25519; the request itself is not signature-checked and replay is not detected. Free daily quota per address, then per-call payment over x402 (USDC on Base); the live quota and price are in GET /pricing."
+ },
+ "paths": {
+  "/verify": {
+   "post": {
+    "summary": "Verify an agent artifact",
+    "description": "Returns a deterministic verdict: `accept`, `review` or `reject`, plus a 0-100 trust score, concrete findings and the signed verdict record.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "artifact": {
+          "description": "The agent artifact: object, array or JSON string."
+         },
+         "schema": {
+          "type": "object",
+          "description": "Optional JSON Schema the artifact must satisfy. Without it, conformance is not checked."
+         },
+         "source": {
+          "type": "string",
+          "description": "Where the artifact came from; recorded in the attestation."
+         },
+         "generation": {
+          "type": "object",
+          "description": "Optional generation context used to bind the artifact to a chain: model, model_version, prompt, parameters, generated_at, generator, generator_version."
+         },
+         "mandate": {
+          "type": "object",
+          "description": "Optional signed spend mandate: payee_id, audience, max_amount_minor, currency, valid_from, valid_until, allowed_intents. Checked only together with `action`."
+         },
+         "action": {
+          "type": "object",
+          "description": "Optional proposed action checked against the mandate: intent, payee_id, audience, amount_minor, currency, at."
+         }
         },
-        "responses": {
-          "200": {
-            "description": "Verdict for the artifact, with findings and the signed record."
-          },
-          "400": {
-            "description": "Malformed request: bad JSON body, missing `artifact`, or an artifact field that is not object/array/JSON string."
-          },
-          "401": {
-            "description": "Only when the operator sets ATTEST_REQUIRE_MARKET_SECRET=1: the direct anonymous path is closed and no paid API key was supplied."
-          },
-          "402": {
-            "description": "Free daily quota is used up and no payment was supplied. Pay over x402 (USDC on Base) and retry."
-          }
-        }
+        "required": [
+         "artifact"
+        ]
+       }
       }
+     }
     },
-    "/health": {
-      "get": {
-        "summary": "Service health",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/pricing": {
-      "get": {
-        "summary": "Live quota and price",
-        "description": "The free daily limit, the per-call price and the subscription price, read from the running service rather than from this document.",
-        "responses": {
-          "200": {
-            "description": "Current pricing and limits."
-          }
-        }
-      }
+    "responses": {
+     "200": {
+      "description": "Verdict for the artifact, with findings and the signed record."
+     },
+     "400": {
+      "description": "Malformed request: bad JSON body, missing `artifact`, or an artifact field that is not object/array/JSON string."
+     },
+     "401": {
+      "description": "Only when the operator sets ATTEST_REQUIRE_MARKET_SECRET=1: the direct anonymous path is closed and no paid API key was supplied."
+     },
+     "402": {
+      "description": "Free daily quota is used up and no payment was supplied. Pay over x402 (USDC on Base) and retry."
+     }
     }
+   }
   },
-  "x-x402": {
-    "version": 1,
-    "network": "eip155:8453",
-    "chain_id": 8453,
-    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-    "facilitator": "PayAI",
-    "note": "No ETH needed: the facilitator pays the gas"
+  "/health": {
+   "get": {
+    "summary": "Service health",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/pricing": {
+   "get": {
+    "summary": "Live quota and price",
+    "description": "The free daily limit, the per-call price and the subscription price, read from the running service rather than from this document.",
+    "responses": {
+     "200": {
+      "description": "Current pricing and limits."
+     }
+    }
+   }
+  },
+  "/api/scan": {
+   "post": {
+    "summary": "Scan a public MCP server tools/list",
+    "responses": {
+     "200": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited / free limit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "format": "uri"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/free-scan": {
+   "post": {
+    "summary": "Free spend scan: email + CSV, answered by a person",
+    "responses": {
+     "202": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited / free limit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "email",
+         "csv"
+        ],
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email"
+         },
+         "csv": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/receipt/issue": {
+   "post": {
+    "summary": "Issue a signed payment receipt from chain facts",
+    "responses": {
+     "201": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited / free limit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "unknown transaction"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "tx_hash",
+         "chain"
+        ],
+        "properties": {
+         "tx_hash": {
+          "type": "string"
+         },
+         "chain": {
+          "type": "string"
+         },
+         "subject": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/receipt/verify": {
+   "post": {
+    "summary": "Verify a receipt without trusting this service",
+    "responses": {
+     "200": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited / free limit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "receipt"
+        ],
+        "properties": {
+         "receipt": {},
+         "expected_key": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/stats": {
+   "get": {
+    "summary": "Free-tier usage for the calling client",
+    "responses": {
+     "200": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited / free limit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/metrics": {
+   "get": {
+    "summary": "Counters as JSON",
+    "responses": {
+     "200": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited / free limit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/log/head": {
+   "get": {
+    "summary": "Transparency log head (size, root)",
+    "responses": {
+     "200": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited / free limit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/log/register": {
+   "post": {
+    "summary": "Append a statement to the transparency log",
+    "responses": {
+     "201": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited / free limit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "statement"
+        ],
+        "properties": {
+         "statement": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/funnel": {
+   "get": {
+    "summary": "Public funnel counters",
+    "responses": {
+     "200": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited / free limit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mcp": {
+   "post": {
+    "summary": "MCP 2026-07-28 JSON-RPC (tools/list, tools/call)",
+    "responses": {
+     "200": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited / free limit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/audit-intent": {
+   "post": {
+    "summary": "Audit intent from the site form (lead, no charge)",
+    "responses": {
+     "204": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "payment required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email"
+         },
+         "note": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/eu-ai-act/order": {
+   "post": {
+    "summary": "Order the eu-ai-act pack (lead + link; payment separately)",
+    "responses": {
+     "201": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "payment required before the order is created"
+     },
+     "429": {
+      "description": "rate limited",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email"
+         },
+         "note": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/mcp-security/order": {
+   "post": {
+    "summary": "Order the mcp-security pack (lead + link; payment separately)",
+    "responses": {
+     "201": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "payment required before the order is created"
+     },
+     "429": {
+      "description": "rate limited",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email"
+         },
+         "note": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/trust-desk/order": {
+   "post": {
+    "summary": "Order the trust-desk pack (lead + link; payment separately)",
+    "responses": {
+     "201": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "payment required before the order is created"
+     },
+     "429": {
+      "description": "rate limited",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email"
+         },
+         "note": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proof-of-place/order": {
+   "post": {
+    "summary": "Order a proof-of-place attestation",
+    "responses": {
+     "201": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "payment required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email"
+         },
+         "note": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proof-of-place/build": {
+   "post": {
+    "summary": "Build a proof-of-place attestation",
+    "responses": {
+     "202": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "payment required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deny": {
+   "post": {
+    "summary": "Record a refusal (kill-switch / evidence) and return a receipt ID",
+    "responses": {
+     "201": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "payment required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         },
+         "actor": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/verify-offline": {
+   "post": {
+    "summary": "Same verification as /verify, but the check runs in your browser: no network round-trip on our side",
+    "responses": {
+     "200": {
+      "description": "ok"
+     },
+     "400": {
+      "description": "bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "payment required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "rate limited",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "artifact"
+        ],
+        "properties": {
+         "artifact": {},
+         "public_key": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
   }
+ },
+ "x-x402": {
+  "version": 1,
+  "network": "eip155:8453",
+  "chain_id": 8453,
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "facilitator": "PayAI",
+  "note": "No ETH needed: the facilitator pays the gas"
+ },
+ "components": {
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string"
+     },
+     "code": {
+      "type": "string"
+     },
+     "retryable": {
+      "type": "boolean"
+     },
+     "hint": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "error"
+    ]
+   },
+   "VerifyRequest": {
+    "type": "object",
+    "required": [
+     "artifact"
+    ],
+    "properties": {
+     "artifact": {},
+     "schema": {
+      "type": "object"
+     },
+     "source": {
+      "type": "string"
+     }
+    }
+   },
+   "VerifyResponse": {
+    "type": "object",
+    "properties": {
+     "verdict": {
+      "type": "string"
+     },
+     "trust_score": {
+      "type": "integer"
+     },
+     "violations": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "signature": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
 }
