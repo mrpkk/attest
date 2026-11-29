@@ -3521,6 +3521,11 @@ document.getElementById('go').onclick = async () => {{
             })
             return
         body = path.read_bytes()
+        if name == "llms.txt" and b"__TESTS_COUNT__" in body:
+            # 29.11.2026: llms.txt утверждал «746 тестов, 4 пропущены» — цифры вручную стареют
+            # молча, и AI-краулер читает неправду. Считаем тесты в репозитории на выдаче.
+            from .store_page import _tests_count
+            body = body.replace(b"__TESTS_COUNT__", str(_tests_count()).encode())
         self.send_response(200)
         self.send_header("Content-Type", MANIFEST_MIME[name])
         self.send_header("Content-Length", str(len(body)))

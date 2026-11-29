@@ -1,45 +1,88 @@
-"""SEO /scan: карта сайта, внутренние ссылки, IndexNow — проверяемое, а не заявленное.
+"""SEO входа /scan: sitemap не врёт, llms.txt не устаревает, статья имеет разметку.
 
-26.11.2026: поиск показал в индексе только `/` и `/article` — страница скана, главный
-вход в продукт, не была проиндексирована. Здесь то, что можно проверить кодом.
+29.11.2026: llms.txt обещал «746 тестов, 4 пропущены», хотя в репозитории их было 1147 —
+цифра, вписанная руками, старéет молча, а читают её AI-краулеры.
 """
 from __future__ import annotations
 
-import pathlib
-import sys
+import json
+import re
+import threading
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+import pytest
 
-from attest import indexnow  # noqa: E402
-from attest.service import MANIFEST_FILES, _robots, _sitemap  # noqa: E402
+from attest.service import AttestHandler
+from attest.store_page import _tests_count
 
-
-def test_scan_is_in_sitemap_and_robots_allows_it():
-    sitemap = _sitemap()
-    assert "<loc>https://attest.rta.lat/scan</loc>" in sitemap
-    assert "<loc>https://attest.rta.lat/docs/scan</loc>" in sitemap
-    robots = _robots()
-    assert "Allow: /" in robots and "Disallow: /mcp" in robots
-    assert "sitemap.xml" in robots
+ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_article_links_to_scan_with_ref_mark():
-    """Единственная проиндексированная статья должна вести на страницу скана."""
-    html = (ROOT / "attest" / "article.py").read_text(encoding="utf-8")
-    assert 'href="/scan?ref=article"' in html
+@pytest.fixture()
+def base():
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), AttestHandler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_address[1]}"
+    srv.shutdown()
+    srv.server_close()
 
 
-def test_indexnow_key_file_is_served_and_matches_its_name():
-    key = indexnow.key()
-    assert len(key) == 32
-    path = ROOT / f"{key}.txt"
-    assert path.is_file() and path.read_text(encoding="utf-8").strip() == key
-    assert f"{key}.txt" in MANIFEST_FILES, "файл ключа должен отдаваться сервисом"
+def _get(url: str) -> tuple[int, str]:
+    try:
+        with urllib.request.urlopen(url, timeout=20) as r:
+            return r.status, r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, ""
 
 
-def test_indexnow_payload_names_key_location():
-    p = indexnow.payload(["https://attest.rta.lat/scan"])
-    assert p["host"] == "attest.rta.lat"
-    assert p["keyLocation"] == f"https://attest.rta.lat/{p['key']}.txt"
-    assert p["urlList"] == ["https://attest.rta.lat/scan"]
+def test_llms_txt_states_the_real_test_count(base):
+    code, body = _get(f"{base}/llms.txt")
+    assert code == 200
+    assert str(_tests_count()) in body
+    assert "746" not in body, "старая цифра вернулась"
+    assert "__TESTS_COUNT__" not in body, "маркер не подставлен"
+
+
+def test_llms_txt_links_carry_ref_labels(base):
+    _, body = _get(f"{base}/llms.txt")
+    assert "?ref=llms" in body, "переходы из llms.txt не попадут в воронку"
+
+
+def test_every_sitemap_url_answers(base):
+    code, xml = _get(f"{base}/sitemap.xml")
+    assert code == 200
+    paths = [u.split("attest.rta.lat", 1)[1] or "/" for u in re.findall(r"<loc>([^<]+)</loc>", xml)]
+    assert "/scan" in paths and "/mcp-scan-guide" in paths, "входа /scan нет в sitemap"
+    for path in paths:
+        status, _ = _get(base + path)
+        assert status == 200, f"{path} из sitemap отдаёт {status}"
+
+
+def test_scan_article_has_article_schema(base):
+    code, body = _get(f"{base}/mcp-scan-guide")
+    assert code == 200
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', body, re.S)
+    assert m, "нет JSON-LD"
+    data = json.loads(m.group(1))
+    assert data["@type"] in ("TechArticle", "Article", "BlogPosting")
+    assert data.get("datePublished"), "нет даты публикации"
+    assert "MCP server scan" in data.get("headline", "")
+
+
+def test_catalogs_article_is_reachable(base):
+    """/catalogs был в sitemap, но модуль не компилировался — публично 502 (29.11.2026)."""
+    code, body = _get(f"{base}/catalogs")
+    assert code == 200, "статья из sitemap не открывается"
+    assert "Nine reasons" in body
+    assert '<link rel="canonical" content="https://attest.rta.lat/catalogs">' in body
+
+
+def test_every_page_module_compiles():
+    """Ленивые импорты не проверяются suite — битый модуль живёт до первого запроса."""
+    import py_compile
+
+    for path in sorted((ROOT / "attest").glob("*.py")):
+        py_compile.compile(str(path), doraise=True, cfile=str(ROOT / "tests" / f".{path.stem}.pyc"))

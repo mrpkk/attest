@@ -37,3 +37,38 @@ def _isolate_metrics_state(tmp_path, monkeypatch):
     """
     from attest import metrics as metrics_mod
     monkeypatch.setattr(metrics_mod, "STATE_PATH", tmp_path / "metrics.json")
+
+
+def pytest_sessionfinish(session, exitstatus):  # noqa: ARG001 — нужен только итог
+    """Записать итог прогона: страницы берут «сколько тестов проходит» из факта, а не из подсчёта.
+
+    29.11.2026: `/store` и `/llms.txt` показывали 1086 («def test_» в файлах), а прогон давал 1150 —
+    параметризованные кейсы не считались. Расхождение выглядит как приписка, даже когда её нет.
+    """
+    import json
+    from pathlib import Path
+
+    reporter = getattr(session.config, "pluginmanager", None)
+    stats = getattr(session.config, "_test_stats", None) or {}
+    passed = stats.get("passed")
+    if passed is None:
+        # pytest не отдаёт статистику плагину напрямую — берём из terminalreporter
+        tr = reporter.getplugin("terminalreporter") if reporter else None
+        passed = len(getattr(tr, "stats", {}).get("passed", [])) if tr else 0
+        skipped = len(getattr(tr, "stats", {}).get("skipped", [])) if tr else 0
+        failed = sum(len(v) for k, v in getattr(tr, "stats", {}).items() if k in ("failed", "error")) if tr else 0
+    else:
+        skipped = stats.get("skipped", 0)
+        failed = stats.get("failed", 0)
+    # Точечный прогон («pytest tests/test_x.py») не должен затирать общий итог числом 6.
+    if getattr(session, "testscollected", 0) < 200:
+        return
+    root = Path(__file__).resolve().parents[1]
+    out = root / "data" / "test-suite.json"
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({"passed": passed, "skipped": skipped, "failed": failed,
+                                   "recorded_at": __import__("datetime").datetime.now().isoformat(timespec="seconds")}),
+                       encoding="utf-8")
+    except OSError:
+        pass

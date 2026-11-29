@@ -4,7 +4,7 @@
 
 > attest: слой доверия к артефактам ИИ-агентов. Проверяет чужой артефакт ДО того,
 > как он попадёт в контекст и до того, как за него заплатят.
-> Лицензия: Apache-2.0. 746 тестов зелёные, 4 пропущены.
+> Лицензия: Apache-2.0. В репозитории __TESTS_COUNT__ автотестов (актуальный прогон — CI).
 
 ## Проблема, которую решает
 
@@ -57,12 +57,12 @@ python3 -c "from attest.service import serve; serve('127.0.0.1', 8080)"
 ## Тесты
 
 ```bash
-python3 -m pytest -q     # 746 passed, 4 skipped
+python3 -m pytest -q     # в репозитории __TESTS_COUNT__ тестов
 ```
 
 ## Состояние проекта
 
-- 746 тестов зелёные, атак в тестах заблокировано.
+- __TESTS_COUNT__ автотестов, атак в тестах заблокировано.
 - MCP-интерфейс и `gemini-extension.json` в комплекте — ставится в Gemini CLI.
 - Живой сервис: https://attest.rta.lat — 5 проверок в день бесплатно,
   далее $0.005 за вызов по x402 (USDC, сеть Base).
@@ -72,11 +72,11 @@ python3 -m pytest -q     # 746 passed, 4 skipped
 
 - Бесплатный скан расходов агента: https://attest.rta.lat/free-scan — пришлите CSV, человек ответит
 - MCP server scan: how to read a tool list before connecting — https://attest.rta.lat/mcp-scan-guide
-- MCP server scan (English query): https://attest.rta.lat/scan — scan any MCP server's public
+- MCP server scan (English query): https://attest.rta.lat/scan?ref=llms — scan any MCP server's public
   tools/list for money/state-changing tools, missing annotations and hidden instructions.
 - Скан MCP-сервера (tools/list: деньги, состояние, аннотации, скрытые инструкции):
-  https://attest.rta.lat/scan — 5 бесплатных сканов в сутки, без аккаунта
-- Что скан проверяет, лимиты и чего он не делает: https://attest.rta.lat/docs/scan — 6 проверок,
+  https://attest.rta.lat/scan?ref=llms — 5 бесплатных сканов в сутки, без аккаунта
+- Что скан проверяет, лимиты и чего он не делает: https://attest.rta.lat/docs/scan?ref=llms — 6 проверок,
   200 КБ, один рабочий день, и явный список «не вердикт, не аудит, не security-ревью»
   в течение рабочего дня: что видно в файле, чего в нём нет, и стоит ли аудит.
 - Платный аудит: https://attest.rta.lat/plans — $199, пять рабочих дней, каждая находка привязана к

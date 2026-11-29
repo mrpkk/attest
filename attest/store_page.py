@@ -32,7 +32,19 @@ from .scan import FREE_FINDINGS
 
 
 def _tests_count() -> int:
-    """Сколько автотестов в репозитории — доказательство, а не эпитет «протестировано»."""
+    """Сколько автотестов реально проходит — доказательство, а не эпитет «протестировано».
+
+    29.11.2026: считали `def test_` в файлах и получали 1086 при прогоне 1150 (параметризация
+    размножает кейсы). Теперь берём число из `data/test-suite.json`, который пишет conftest
+    по итогам прогона; без файла — старый подсчёт как честный минимум.
+    """
+    state = Path(__file__).resolve().parents[1] / "data" / "test-suite.json"
+    try:
+        passed = int(json.loads(state.read_text(encoding="utf-8")).get("passed") or 0)
+        if passed > 0:
+            return passed
+    except (OSError, ValueError):
+        pass
     try:
         total = 0
         for f in (Path(__file__).resolve().parents[1] / "tests").glob("test_*.py"):
