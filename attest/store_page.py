@@ -116,7 +116,7 @@ def store_page() -> str:
         _card("simple", "Sheet Doctor", "$19", "Duplicates, whitespace, dates and broken rows: clean file plus a fix report. Up to 50k rows.",
               "https://nidhipati.ailegal.legal/pay/card?product=sheet-doctor", "Clean my file"),
         _card("simple", "Channel Vault", "soon", "Full export of a Telegram channel: posts, media, members. The exporter is being finished.",
-              "mailto:maxim.pkk@gmail.com?subject=Channel%20Vault%20waitlist", "Join waitlist"),
+              "/contact?topic=channel-vault", "Join waitlist"),
     ])
     ld = {
         "@context": "https://schema.org",
@@ -344,7 +344,7 @@ __CARDS__
   <details><summary>What is an MCP server?</summary><p class="muted">A standard way for an AI agent to call tools: search, databases, payments. If an agent can act, it goes through MCP.</p></details>
   <details><summary>Do I need an account?</summary><p class="muted">No. Scan is free and anonymous. Account is needed only for a paid audit, where we need your logs.</p></details>
   <details><summary>Which payments do you accept?</summary><p class="muted">Card via Nidhipati, or USDC on Base. Annual products — one payment, no subscription.</p></details>
-  <details><summary>Can you work inside our infrastructure?</summary><p class="muted">Yes: private deployment, white-label receipts and a custom policy pack. Write to maxim.pkk@gmail.com.</p></details>
+  <details><summary>Can you work inside our infrastructure?</summary><p class="muted">Yes: private deployment, white-label receipts and a custom policy pack. Write to us via <a href="/contact?ref=store-faq">/contact</a>.</p></details>
   <details><summary>Is this only for crypto agents?</summary><p class="muted">No. Any agent that calls paid APIs, writes data or sends messages has the same three questions.</p></details>
 </section>
 
@@ -355,7 +355,8 @@ __CARDS__
 <p>Before you pay: <a href="/refund">refund policy</a> · <a href="/privacy">privacy</a> ·
 <a href="/offer">offer and requisites</a> · <a href="/docs/scan/sample.csv?ref=store">sample file</a> ·
 <a href="/docs/api">API docs</a></p>
-<p>Contact: <a href="mailto:maxim.pkk@gmail.com">maxim.pkk@gmail.com</a></p>
+<p>Contact: <a href="/contact?ref=store">/contact</a> — the address is spelled there so our CDN cannot
+rewrite it into a dead link.</p>
 </footer></div>
 </main>
 

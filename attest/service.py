@@ -2029,6 +2029,18 @@ class AttestHandler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "public, max-age=60")
             self.end_headers()
             self.wfile.write(body)
+        elif path.rstrip("/") == "/contact":
+            # 30.11.2026: любой настоящий адрес Cloudflare заменяет на «[email protected]», и на витрине
+            # кнопка «Join waitlist» вела в мёртвую ссылку. Пишем адрес словами — его маскировка не трогает.
+            body = ("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\">"
+                    "<title>Contact — attest</title><body style=\"font:16px/1.6 system-ui;max-width:640px;"
+                    "margin:40px auto;padding:0 20px\"><h1>Contact</h1>"
+                    "<p>Write to <b>maxim.pkk [at] gmail.com</b> — replace <code>[at]</code> with <code>@</code>. "
+                    "That spelling is deliberate: any real address on this page gets rewritten by our CDN.</p>"
+                    "<p>For the free spend scan, the form is faster: <a href=\"/free-scan?ref=contact\">/free-scan</a>.</p>"
+                    "<p>Refunds: <a href=\"/refund?ref=contact\">/refund</a> · prices: "
+                    "<a href=\"/store?ref=contact\">/store</a></p></body></html>")
+            self._send_html(body, cache_seconds=300)
         elif path.rstrip("/").endswith("/data-rescue/status"):
             self._serve_data_rescue_status()
         elif "/data-rescue/samples/" in path.rstrip("/"):
