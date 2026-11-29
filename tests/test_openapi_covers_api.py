@@ -14,7 +14,10 @@ from attest.docs_api import EXTRA_ENDPOINTS, openapi_paths
 ROOT = Path(__file__).resolve().parents[1]
 
 #: Страницы для людей и HTML-витрины — им место не в OpenAPI, а в /docs/api.
-NOT_JSON = ("/verify-receipt", "/refund", "/pay", "/docs/scan/sample.csv", "/docs/api")
+# /verify-offline — HTML-страница, которая проверяет в браузере: POST-эндпоинта нет, и держать его
+# в контракте значит обещать адрес, на котором клиент получит 404 (найдено 30.11.2026).
+NOT_JSON = ("/verify-receipt", "/refund", "/pay", "/docs/scan/sample.csv", "/docs/api",
+            "/verify-offline")
 
 
 def _paths() -> set[str]:

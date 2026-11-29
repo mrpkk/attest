@@ -873,65 +873,6 @@
      }
     }
    }
-  },
-  "/verify-offline": {
-   "post": {
-    "summary": "Same verification as /verify, but the check runs in your browser: no network round-trip on our side",
-    "responses": {
-     "200": {
-      "description": "ok"
-     },
-     "400": {
-      "description": "bad request",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "402": {
-      "description": "payment required",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "429": {
-      "description": "rate limited",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "required": [
-         "artifact"
-        ],
-        "properties": {
-         "artifact": {},
-         "public_key": {
-          "type": "string"
-         }
-        }
-       }
-      }
-     }
-    }
-   }
   }
  },
  "x-x402": {
