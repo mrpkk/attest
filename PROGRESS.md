@@ -3612,3 +3612,28 @@ search.google.com — **200** (страницы живы, но это не вы�
 
 **Рынок (29.11.2026):** Stripe API errors — 200, MDN 413 — 200, JSON:API — 200. Машинный код + retryable
 + hint — стандарт контракта ошибок; у нас теперь проверяется, а не только обещается.
+
+## 29.11.2026 (вечер) — /scan: ref больше не теряется, robots перестал блокировать sitemap
+
+**Проверяемый пункт 1: нашли потерю источника на /scan.** Внутренние ссылки были жёстко
+`?ref=scan-page`, поэтому переход из поста Reddit в `/store` записывался как «scan-page» — входящий
+канал исчезал. Теперь `scan_page(ref=...)` дописывает входящий хвост: `?ref=scan-page:reddit`.
+Живьём: `GET /scan?ref=reddit` → в HTML `store?ref=scan-page:reddit`. Метка чистится
+(`[a-z0-9._-]`, 24 знака), `/` вырезается.
+
+**Проверяемый пункт 2: robots.txt противоречил sitemap.** Стояло `Disallow: /mcp` — префиксный запрет
+закрывал 5 SEO-страниц `/mcp/mcp-security-audit` и др., которые при этом лежали в sitemap. Заменено на
+`Disallow: /mcp$` (только сам JSON-RPC эндпоинт). Живьём robots отдаёт `/mcp$`, sitemap — 31 URL со
+`/scan` внутри, `/scan` — 200.
+
+**Проверяемый пункт 3: индексация пинганута и боты не блокируются.** `/scan` отвечает **200**
+одинаковым телом (11 547 байт) для Googlebot, bingbot и YandexBot. `scripts/indexnow.py` отправил
+`/scan` и `/docs/scan` — **HTTP 200, 2 адреса**.
+
+**Тесты:** `test_scan_referral.py` (4: хвост ref, чистый случай, санитизация, рендер) и
+`test_robots_sitemap_agree.py` (2: robots не закрывает страницы из sitemap, /scan в sitemap и разрешён).
+Полный прогон — **1200 passed, 5 skipped**.
+
+**Рынок (29.11.2026):** glama.ai/mcp/servers/mrpkk/attest — 200, ссылка на `/scan` в карточке есть;
+mcp.so/server/attest — 200, но ссылки на бесплатный скан **нет** (правится только через submit с
+аккаунтом); smithery.ai/server/attest — 404. Google Search Console ping — 200.

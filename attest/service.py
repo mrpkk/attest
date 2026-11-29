@@ -1418,7 +1418,9 @@ def _robots() -> str:
     """
     return ("User-agent: *\n"
             "Allow: /\n"
-            "Disallow: /mcp\n"
+            # `/mcp$` — только сам JSON-RPC эндпоинт. Префиксный запрет закрывал и SEO-страницы
+            # /mcp/mcp-security-audit и т.д., которые при этом стоят в sitemap (конфликт 29.11.2026).
+            "Disallow: /mcp$\n"
             f"Sitemap: {_base_url()}/sitemap.xml\n")
 
 
@@ -1662,7 +1664,9 @@ class AttestHandler(BaseHTTPRequestHandler):
             self._send(200, ARTICLE_HTML.encode(), "text/html; charset=utf-8")
         elif path == "/scan":
             from .scan import scan_page
-            self._send_html(scan_page(), cache_seconds=60)
+            from urllib.parse import parse_qs
+            qs = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+            self._send_html(scan_page(ref=(qs.get("ref") or [""])[0]), cache_seconds=60)
         elif path == "/tools":
             from .tools_page import tools_page
             self._send_html(tools_page())

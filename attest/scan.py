@@ -200,9 +200,21 @@ def scan(url: str) -> dict:
     return result
 
 
-def scan_page() -> str:
+def _ref_token(ref: str) -> str:
+    """Входящий ref как хвост: «scan-page:reddit». Только [a-z0-9._-], максимум 24 знака."""
+    import re
+    token = re.sub(r"[^a-z0-9._-]", "", (ref or "").lower())[:24]
+    return token
+
+
+def scan_page(ref: str = "") -> str:
     """Страница скана. Числа в тексте подставляются, чтобы обещание и код не расходились."""
-    html = _scan_page_raw().replace("{FREE_FINDINGS}", str(FREE_FINDINGS))
+    raw = _scan_page_raw()
+    # 29.11.2026: внутренние ссылки были жёстко ref=scan-page и перетирали входящий источник.
+    token = _ref_token(ref)
+    if token:
+        raw = raw.replace("ref=scan-page", f"ref=scan-page:{token}")
+    html = raw.replace("{FREE_FINDINGS}", str(FREE_FINDINGS))
     html = html.replace("{SCAN_FAQ_JSONLD}", scan_faq_jsonld())
     import html as _html
     faq = ["<h2>FAQ</h2>"]
