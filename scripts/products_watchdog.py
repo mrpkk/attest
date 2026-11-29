@@ -173,7 +173,19 @@ def sheet_doctor_ok() -> tuple[bool, str]:
                              capture_output=True, text=True, timeout=60)
     except (OSError, subprocess.SubprocessError) as exc:
         return False, f"{type(exc).__name__}"
-    return (res.returncode == 0), (res.stderr or res.stdout or "")[:120].strip()
+    # 30.11.2026: проверялся только rc=0 — «скрипт не упал». Продукт мог вернуть 0 и не убрать дубль.
+    # Сверяем эталон: на своём же примере должно быть 6 строк на входе, 1 пустая, 1 дубль, 4 на выходе.
+    if res.returncode != 0:
+        return False, (res.stderr or res.stdout or "")[:120].strip()
+    try:
+        report = json.loads(res.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return False, "нет JSON-отчёта: нечем подтвердить, что файл почищен"
+    expected = {"rows_in": 6, "empty_dropped": 1, "duplicates_dropped": 1, "rows_out": 4}
+    wrong = {k: (report.get(k), v) for k, v in expected.items() if report.get(k) != v}
+    if wrong:
+        return False, f"эталон не совпал: {wrong}"
+    return True, json.dumps({k: report[k] for k in expected}, ensure_ascii=False)
 
 
 def check_products() -> dict:
