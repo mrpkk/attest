@@ -80,16 +80,50 @@ code; a scan does not.</li>
 on <a href="/plans?ref=article-mcp-scan">/plans</a>.</p>
 """
 
+FAQ = """
+<h2>Questions people ask before scanning</h2>
+
+<h3>What is an MCP server scan?</h3>
+<p>It is a read of the server's public <code>tools/list</code> answer: the tool names, their descriptions and
+annotations. Nothing is executed, no credentials are sent, and the server is not installed.</p>
+
+<h3>Is the scan free?</h3>
+<p>Yes — five scans a day per client, no account and no card. Paid access is for volume
+(<code>$0.005</code> per call over x402) or for the human audit at the <code>$19</code> founding price.</p>
+
+<h3>Does the scan read my data?</h3>
+<p>No. It asks the server what tools it exposes and looks at the text of the answer. The scan does not call
+the tools, does not pass your prompts, and does not store the server's responses.</p>
+
+<h3>What can the scan not prove?</h3>
+<p>It cannot prove the tool behaves as described or that the server is honest. It shows what a client
+will see before connecting: money-moving tools, missing annotations, and instructions hidden in
+descriptions. For behaviour you need logs from real calls — that is the paid audit.</p>
+
+<h3>Why does a missing annotation matter?</h3>
+<p>Without <code>readOnlyHint</code> a client cannot tell whether a tool only reads or also writes. The
+honest default is to show a confirmation on every call — or on none, which is worse.</p>
+"""
+
 
 def scan_article_page() -> str:
-    jsonld = ('{"@context":"https://schema.org","@type":"TechArticle",'
+    jsonld = ('{"@context":"https://schema.org","@graph":[{"@type":"TechArticle",'
               '"headline":"MCP server scan: what it shows, what it cannot",'
               '"description":"How to read an MCP server\'s public tool list before connecting it: '
               'tools that move money, missing annotations, hidden instructions, and the limits of a scan.",'
               '"author":{"@type":"Organization","name":"attest","url":"https://attest.rta.lat"},'
               '"datePublished":"2026-11-26",'
-              '"mainEntityOfPage":{"@id":"https://attest.rta.lat/mcp-scan-guide"}}')
+              '"mainEntityOfPage":{"@id":"https://attest.rta.lat/mcp-scan-guide"}},'
+              '{"@type":"FAQPage","mainEntity":['
+              '{"@type":"Question","name":"What is an MCP server scan?","acceptedAnswer":{"@type":"Answer",'
+              '"text":"A read of the server\'s public tools/list answer: tool names, descriptions and annotations. Nothing is executed and no credentials are sent."}},'
+              '{"@type":"Question","name":"Is the scan free?","acceptedAnswer":{"@type":"Answer",'
+              '"text":"Yes: five scans a day per client, no account and no card. Paid access is for volume or for the human audit."}},'
+              '{"@type":"Question","name":"Does the scan read my data?","acceptedAnswer":{"@type":"Answer",'
+              '"text":"No. It asks the server what tools it exposes, does not call the tools, does not pass your prompts and does not store responses."}},'
+              '{"@type":"Question","name":"What can the scan not prove?","acceptedAnswer":{"@type":"Answer",'
+              '"text":"It cannot prove the tool behaves as described or that the server is honest. It shows what a client sees before connecting; behaviour needs logs from real calls."}}]}]}')
     return _shell("MCP server scan: what it shows and what it cannot — attest",
                   "An MCP server scan reads the public tools/list answer: which tools move money or change "
                   "state, missing annotations, hidden instructions — and what the scan cannot prove.",
-                  "/mcp-scan-guide", BODY, jsonld=jsonld)
+                  "/mcp-scan-guide", BODY + FAQ, jsonld=jsonld)

@@ -39,3 +39,23 @@ def test_comparison_does_not_overclaim():
     """Скан — не аудит и не замена ревью: это должно быть сказано на странице."""
     html = _scan_html().lower()
     assert "does not remove the review" in html or "not a security audit" in html
+
+
+def test_article_faq_is_visible_and_in_jsonld():
+    """Anti-cloaking: FAQPage в разметке обязан совпадать с видимыми вопросами (правило 29.11)."""
+    import json
+    import re
+
+    from attest.scan_article import scan_article_page
+
+    page = scan_article_page()
+    ld = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
+    data = [json.loads(x) for x in ld]
+    faq = next((d for d in (data[0].get("@graph", []) if isinstance(data[0], dict) else [])
+                if d.get("@type") == "FAQPage"), None)
+    assert faq, "нет FAQPage в разметке"
+    questions = [q["name"] for q in faq["mainEntity"]]
+    assert len(questions) >= 4
+    text = re.sub(r"<[^>]+>", " ", page)
+    for q in questions:
+        assert q.rstrip("?")[:20] in text, f"вопрос из разметки не виден на странице: {q}"

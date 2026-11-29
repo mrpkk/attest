@@ -67,9 +67,11 @@ def test_scan_article_has_article_schema(base):
     m = re.search(r'<script type="application/ld\+json">(.*?)</script>', body, re.S)
     assert m, "нет JSON-LD"
     data = json.loads(m.group(1))
-    assert data["@type"] in ("TechArticle", "Article", "BlogPosting")
-    assert data.get("datePublished"), "нет даты публикации"
-    assert "MCP server scan" in data.get("headline", "")
+    nodes = data.get("@graph") or [data]
+    article = next((n for n in nodes if n.get("@type") in ("TechArticle", "Article", "BlogPosting")), None)
+    assert article, "нет Article-узла в разметке"
+    assert article.get("datePublished"), "нет даты публикации"
+    assert "MCP server scan" in article.get("headline", "")
 
 
 def test_catalogs_article_is_reachable(base):
