@@ -135,7 +135,7 @@ DENY_PRICE_USD = 29.0
 AUDIT_PRICE_USD = 199
 # Демпинг-цена для первых 10 (21.11.2026): та же работа, ниже рынка, с дедлайном.
 AUDIT_FOUNDING_PRICE_USD = 19
-AUDIT_PAY_URL = "https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit"
+AUDIT_PAY_URL = "https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit"  # $199
 
 
 def _env_float(name: str, default: float) -> float:
@@ -616,7 +616,7 @@ in this window. With an email you get 100 checks and the key by mail.</p>
 keeps it running — or $49/30 days for India pricing. If you run agents with wallets, the
 paid product is different: an <strong>audit at $199</strong>,
 five working days, one line of evidence per finding — <a href="/plans">pricing</a> ·
-<a href="https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit">pay by card</a> ·
+<a href="https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit">pay by card — $199</a> ·
 <a href="https://mrpkk.github.io/nidhipati/audit-sample.html">sample report</a> ·
 <a href="/demo">demo</a> · <a href="/article">why positional scanning</a></p>
 </div>
@@ -2838,6 +2838,7 @@ document.getElementById('go').onclick = async () => {{
             "next_step": {
                 "audit": "https://attest.rta.lat/plans#audit",
                 "pay": "https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit",
+                "price_usd": 199,  # агент видит цену до перехода, а не узнаёт на кассе
                 "note": "If the file shows unexplained spend, the $199 audit covers one month "
                         "of logs with one line of evidence per finding. Nothing found — no fee.",
             },
