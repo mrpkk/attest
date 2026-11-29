@@ -20,9 +20,11 @@ sys.modules["products_watchdog"] = pw
 _spec.loader.exec_module(pw)
 
 
-def test_all_four_products_are_watched():
-    assert set(pw.PRODUCTS) == {"site-guard-year", "sheet-doctor",
-                               "doc-answer-box", "channel-vault-export"}
+def test_all_sold_products_are_watched():
+    """29.11.2026: на витрине семь SKU, сторож знал четыре. Теперь под наблюдением все продаваемые."""
+    assert {"site-guard-year", "sheet-doctor", "doc-answer-box",
+            "channel-vault-export"} <= set(pw.PRODUCTS)
+    assert {"agent-spend-audit-founding", "drift-kill-switch", "karta-report"} <= set(pw.PRODUCTS)
     assert pw.PRODUCTS["channel-vault-export"] == "not_built"
 
 

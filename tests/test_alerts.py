@@ -275,7 +275,9 @@ def test_monitor_covers_the_three_products_directly():
 def test_products_timer_exists():
     unit = (ROOT / "deploy" / "attest-products.service").read_text(encoding="utf-8")
     timer = (ROOT / "deploy" / "attest-products.timer").read_text(encoding="utf-8")
-    assert "monitor_products.py" in unit and "--alert" in unit
+    # 29.11.2026: юнит переведён на единый сторож products_watchdog.py (проверяет все проданные SKU,
+    # знает про waitlist и шлёт алерт через alerts.post, а не своим каналом).
+    assert "products_watchdog.py" in unit
     assert "OnUnitActiveSec=10min" in timer
 
 

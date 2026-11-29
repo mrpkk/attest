@@ -45,7 +45,10 @@ def test_every_watchdog_product_is_monitored_or_explicitly_excluded():
     spec.loader.exec_module(wd)
 
     monitored_products = {tpl.split("product=")[1] for name, tpl in mp.PRODUCTS if "product=" in tpl}
-    excluded = {"channel-vault-export"}  # не построен: следим страницей, выдача — через владельца
+    # Не построен (следим страницей) + SKU, которые проверяет новый сторож `products_watchdog.py`
+    # (29.11.2026: единый монитор вместо двух разных списков).
+    excluded = {"channel-vault-export", "agent-spend-audit-founding",
+                "drift-kill-switch", "karta-report"}
     for slug, kind in wd.PRODUCTS.items():
         assert slug in monitored_products or slug in excluded, f"{slug} выпал из мониторинга"
 

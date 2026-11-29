@@ -36,6 +36,11 @@ PRODUCTS: dict[str, str] = {
     "sheet-doctor": "sheet_doctor",        # скрипт действительно чистит файл
     "doc-answer-box": "pay_only",          # доставка вручную, проверяем кассу
     "channel-vault-export": "not_built",   # продукт ещё не готов — так и помечаем
+    # 29.11.2026: на /store продаются три SKU, которых сторож не видел вообще — их падение
+    # заметил бы только покупатель. Все три с ручной/мгновенной доставкой, проверяем кассу.
+    "agent-spend-audit-founding": "pay_only",
+    "drift-kill-switch": "pay_only",
+    "karta-report": "pay_only",
 }
 
 
@@ -46,7 +51,9 @@ OFFER_PAGES = ("https://attest.rta.lat/store",
                "https://attest.rta.lat/hub")
 #: Слово, которое обязано быть на странице оплаты (200 с пустым телом — не успех).
 CASHIER_MARK = {"site-guard-year": "guard", "sheet-doctor": "sheet",
-                "doc-answer-box": "doc", "channel-vault-export": "vault"}
+                "doc-answer-box": "doc", "channel-vault-export": "vault",
+                "agent-spend-audit-founding": "audit", "drift-kill-switch": "drift",
+                "karta-report": "karta"}
 
 
 def fetch_with_body(url: str, timeout: int = 15) -> tuple[int, str]:

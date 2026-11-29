@@ -5,5 +5,5 @@ Documentation=https://attest.rta.lat/store
 [Service]
 Type=oneshot
 WorkingDirectory=/media/Sruti/iamthat/work/sales/attest
-ExecStart=/usr/bin/python3 scripts/monitor_products.py --alert --attest https://attest.rta.lat --nip https://nidhipati.ailegal.legal
+ExecStart=/usr/bin/python3 scripts/products_watchdog.py
 TimeoutStartSec=120
