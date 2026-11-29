@@ -1437,6 +1437,8 @@ def _sitemap() -> str:
     документы. Их индексация бессмысленна.
     """
     base = _base_url()
+    # 30.11.2026: в карте стояли /health и /suite.json — JSON-эндпоинты. Google не индексирует их как
+    # страницы, и они засоряют карту: на сайте карта должна перечислять только HTML-страницы.
     # lastmod = дата последней правки кода страниц: краулер видит, что сайт живой,
     # и не переобходит всё подряд ради ничего (бюджет обхода ограничен).
     try:
@@ -1447,9 +1449,9 @@ def _sitemap() -> str:
     urls = "".join(
         f"<url><loc>{base}{page}</loc><lastmod>{lastmod}</lastmod></url>"
         for page in ("", "/hi", "/demo", "/plans", "/article", "/catalogs",
-                     "/start", "/privacy", "/health", "/deny-evidence",
+                     "/start", "/privacy", "/deny-evidence",
                      "/eu-ai-act-evidence", "/mcp-security-pass",
-                     "/eu-ai-act", "/mcp-security", "/trust-desk", "/proof-of-place", "/suite.json",
+                     "/eu-ai-act", "/mcp-security", "/trust-desk", "/proof-of-place",
                      "/scan", "/free-scan", "/docs/scan", "/docs/api", "/store", "/mcp-scan-guide",
                      "/sample-audit",
                      "/refund",
