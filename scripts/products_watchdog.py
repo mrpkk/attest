@@ -49,6 +49,10 @@ CASHIER_MARK = {"site-guard-year": "guard", "sheet-doctor": "sheet",
                 "doc-answer-box": "doc", "channel-vault-export": "vault"}
 
 
+def fetch_with_body(url: str, timeout: int = 15) -> tuple[int, str]:
+    return fetch(url, timeout)
+
+
 def fetch(url: str, timeout: int = 15) -> tuple[int, str]:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "attest-products/1"})
@@ -293,6 +297,15 @@ def heal_tunnel(restart=None, probe=None, kill=None, start=None) -> dict:
     return state
 
 
+PAY_PAGE = "https://nidhipati.ailegal.legal/pay/card?product=site-guard-year"
+
+
+def cashier_page_ok(fetch=None) -> bool:
+    """Публичная страница оплаты отвечает 200 (её видит покупатель)."""
+    code, _ = (fetch or fetch_with_body)(PAY_PAGE)
+    return code == 200
+
+
 def cashier_once(state_path: Path = None, send=None, heal=None) -> dict:
     """Быстрая проверка кассы (раз в 2-3 минуты): алерт только на смену состояния."""
     state_path = state_path or (ROOT / "data" / "cashier_watchdog.json")
@@ -302,6 +315,15 @@ def cashier_once(state_path: Path = None, send=None, heal=None) -> dict:
     except (OSError, ValueError):
         pass
     res = tunnel_state()
+    # 29.11.2026: та же болезнь у кассы nidhipati — её лендинг тоже шёл через туннель, и 502
+    # появлялся при живом origin. Проверяем публичную страницу оплаты отдельно.
+    if res["status"] == "ok" and not cashier_page_ok():
+        after = (heal or heal_tunnel)()
+        if after.get("status") == "ok" and cashier_page_ok():
+            res = {**after, "healed": True, "detail": "страница оплаты отвечает после перезапуска туннеля"}
+        else:
+            res = {"status": "cashier", "public": 0, "local": 200,
+                   "detail": "страница оплаты не отвечает, туннель перезапущен — проверьте origin"}
     # 29.11.2026: сначала лечим застрявший туннель, и только если не помогло — тревога.
     if res["status"] == "tunnel":
         after = (heal or heal_tunnel)()

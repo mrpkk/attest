@@ -287,3 +287,22 @@ def test_slow_cashier_is_noted_but_not_broken(monkeypatch):
     entry = res["products"]["site-guard-year"]
     assert entry["ok"] is True
     assert "медленно" in entry["detail"], entry
+
+
+def test_cashier_heals_when_only_the_payment_page_is_502(tmp_path, monkeypatch):
+    """29.11.2026: nidhipati отдавал 502 при живом origin — та же болезнь, что у attest."""
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("pw_cash", root / "scripts" / "products_watchdog.py")
+    pw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pw)
+
+    calls = []
+    checks = iter([False, True])          # до лечения 502, после — 200
+    monkeypatch.setattr(pw, "tunnel_state", lambda: {"status": "ok", "public": 200, "local": 200, "detail": "ok"})
+    monkeypatch.setattr(pw, "cashier_page_ok", lambda: next(checks))
+    res = pw.cashier_once(tmp_path / "c.json", send=lambda t: t,
+                          heal=lambda: (calls.append("heal"), {"status": "ok"})[1])
+    assert calls == ["heal"] and res.get("healed") is True
