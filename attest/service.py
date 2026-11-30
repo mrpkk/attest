@@ -1043,6 +1043,10 @@ DATA_RESCUE_SAMPLES = {
     "messy.csv": ("text/csv; charset=utf-8", "/media/Sruti/iamthat/work/sales/data-rescue/toolkit/samples/messy.csv"),
     "messy_clean.csv": ("text/csv; charset=utf-8", "/media/Sruti/iamthat/work/sales/data-rescue/toolkit/samples/messy_clean.csv"),
     "report.json": ("application/json", "/media/Sruti/iamthat/work/sales/data-rescue/toolkit/samples/report.json"),
+    # 30.11.2026: страница описывает Excel, а пример был только CSV — покупатель с .xlsx не мог
+    # проверить главный для себя сценарий.
+    "messy.xlsx": ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                   "/media/Sruti/iamthat/work/sales/data-rescue/toolkit/samples/messy.xlsx"),
 }
 
 
