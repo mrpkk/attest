@@ -82,9 +82,9 @@ curl 'https://attest.rta.lat/deny?since=2026-10-29T00:00:00Z&limit=100'</code></
 <p class="meta">After payment the page issues an API key (X-API-Key) and a
 <a href="/thanks">/thanks</a> page with the first call.</p>
 <p class="meta">Smaller trial (100 records, 7 days) — write to
-<a href="mailto:maxim.pkk@gmail.com?subject=Deny%20trial">maxim.pkk@gmail.com</a>,
+<a href="/contact?ref=page">/contact</a>,
 issued after a transfer. Free evaluation: 20 records/day.
-Questions: <a href="mailto:maxim.pkk@gmail.com?subject=Deny%20evidence">maxim.pkk@gmail.com</a></p>
+Questions: <a href="/contact?ref=page">/contact</a></p>
 </div>
 
 <p class="meta"><a href="/">attest</a> · <a href="/pricing">pricing</a> ·

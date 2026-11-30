@@ -208,7 +208,7 @@ an article-map page, a risk-register row, a signed deny record and the offline v
  the revision round exists so that the format, not the facts, can be corrected.</p></details>
 <p class="meta"><a href="/">attest</a> · <a href="/mcp-security">MCP Security Pass</a> ·
 <a href="/deny-evidence">deny evidence</a> · <a href="/docs">docs</a> ·
-<a href="mailto:maxim.pkk@gmail.com?subject=EU%20AI%20Act%20evidence%20pack">maxim.pkk@gmail.com</a></p>
+<a href="/contact?ref=page">/contact</a></p>
 """
 
 MCP_SECURITY_BODY = """
@@ -251,7 +251,7 @@ to reproduce, the patch, and the check that proves the patch worked.</p>
 
 <h2>Example report</h2>
 <p>Example on request: write to
-<a href="mailto:maxim.pkk@gmail.com?subject=MCP%20Security%20Pass%20example">maxim.pkk@gmail.com</a>
+<a href="/contact?ref=page">/contact</a>
 and you get a redacted report for one of our own servers. We do not publish a fake sample.</p>
 
 <h2>Questions</h2>
@@ -265,7 +265,7 @@ and you get a redacted report for one of our own servers. We do not publish a fa
  when the checks are named; otherwise it is a guess.</p></details>
 <p class="meta"><a href="/">attest</a> · <a href="/eu-ai-act">EU AI Act evidence pack</a> ·
 <a href="/deny-evidence">deny evidence</a> · <a href="/docs">docs</a> ·
-<a href="mailto:maxim.pkk@gmail.com?subject=MCP%20Security%20Pass">maxim.pkk@gmail.com</a></p>
+<a href="/contact?ref=page">/contact</a></p>
 """
 
 
@@ -394,7 +394,7 @@ def proof_of_place_page(pay_to: str) -> str:
         "__TRAILER__",
         '<p class="meta"><a href="/">attest</a> · <a href="/trust-desk">Agent Trust Desk</a> · '
         '<a href="/deny-evidence">deny evidence</a> · '
-        '<a href="mailto:maxim.pkk@gmail.com?subject=Proof%20of%20Place">maxim.pkk@gmail.com</a></p>')
+        '<a href="/contact?ref=page">/contact</a></p>')
     return _shell("Proof of Place — where and when the work actually happened",
                   "Photo evidence report: file integrity, time, declared place, visual place, independent "
                   "capture. $300 report, independent capture not yet available, $99/month stream. USDC on Base.",
@@ -409,7 +409,7 @@ def trust_desk_page(pay_to: str) -> str:
         "__TRAILER__",
         '<p class="meta"><a href="/">attest</a> · <a href="/deny-evidence">deny evidence</a> · '
         '<a href="/mcp-security">MCP Security Pass</a> · <a href="/eu-ai-act">EU AI Act evidence pack</a> · '
-        '<a href="mailto:maxim.pkk@gmail.com?subject=Agent%20Trust%20Desk">maxim.pkk@gmail.com</a></p>')
+        '<a href="/contact?ref=page">/contact</a></p>')
     return _shell("Agent Trust Desk — an agent you can put in front of a buyer",
                   "Pilot $1,500: artifact verification, mandate with limits, deny journal. Three artifacts "
                   "a buyer's security team can verify offline. $299/month after the pilot. USDC on Base.",
@@ -770,7 +770,7 @@ what was read, what was found, what is unknown, and what would make the answer b
 <li><code>429</code> — дневной лимит сканов исчерпан для этого клиента.</li>
 </ul>
 
-<p class="meta">Questions before sending a file: <a href="mailto:maxim.pkk@gmail.com?subject=attest%20free%20scan%20question">ask first</a>.
+<p class="meta">Questions before sending a file: <a href="/contact?topic=waitlist">ask first</a>.
 No file needed for that.</p>
 """
 

@@ -32,7 +32,7 @@ REFUND_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <p>Partial refunds are not offered: the work is either delivered or it is not.</p>
 
 <h2>How to ask</h2>
-<p>Reply to the email with your receipt, or write to <a href="mailto:maxim.pkk@gmail.com">maxim.pkk@gmail.com</a>
+<p>Reply to the email with your receipt, or write to <a href="/contact?ref=refund">/contact</a>
 with the order number. No forms, no scans of documents. One message is enough.</p>
 
 <h2>How the money comes back</h2>

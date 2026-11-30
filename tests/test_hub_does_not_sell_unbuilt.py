@@ -15,8 +15,9 @@ def test_hub_has_no_checkout_link_for_unbuilt_product():
 
 
 def test_hub_offers_waitlist_instead():
+    """30.11.2026: mailto заменён на /contact — CDN превращал адрес в мёртвую ссылку."""
     html = hub_page()
-    assert "Channel%20Vault%20waitlist" in html
+    assert "/contact?topic=waitlist" in html
     assert "скоро" in html
 
 

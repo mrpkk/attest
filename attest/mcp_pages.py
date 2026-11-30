@@ -67,7 +67,7 @@ and after reports a reviewer can compare. Delivered inside 48 hours of intake. T
 <div class="pay">
 <h2 style="margin-top:0">Pay in USDC (Base)</h2>
 <p>Send the exact amount, then email the transaction hash to
-<a href="mailto:maxim.pkk@gmail.com?subject=MCP%20Security%20Pass">maxim.pkk@gmail.com</a>
+<a href="/contact?ref=page">/contact</a>
 with the subject “MCP Security Pass”. Intake form follows within one business day.</p>
 <p class="addr">__PAY_TO__</p>
 <a class="btn" href="#pay">Pay $500 — email the hash</a>

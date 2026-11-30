@@ -1423,7 +1423,8 @@ def test_review_page_is_free_human_review(server):
     with urllib.request.urlopen(f"{server}/review", timeout=10) as r:
         assert r.status == 200
         body = r.read().decode("utf-8")
-    for needle in ("Free human review", "maxim.pkk@gmail.com", "no “100% safe”"):
+    # 30.11.2026: адрес переехал на /contact — CDN ломал mailto в 404
+    for needle in ("Free human review", "/contact", "no “100% safe”"):
         assert needle in body
     assert "/start" in body
 

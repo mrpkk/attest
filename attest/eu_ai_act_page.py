@@ -56,7 +56,7 @@ trusting you.</p>
 <div class="pay">
 <h2 style="margin-top:0">Pay in USDC (Base)</h2>
 <p>Send the exact amount and email the transaction hash to
-<a href="mailto:maxim.pkk@gmail.com?subject=EU%20AI%20Act%20evidence%20pack">maxim.pkk@gmail.com</a>
+<a href="/contact?ref=page">/contact</a>
 with the subject “EU AI Act evidence pack”. We reply within one business day with the intake form
 (one agent, one workflow, current logs).</p>
 <p class="addr">__PAY_TO__</p>

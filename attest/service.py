@@ -530,7 +530,7 @@ something worth watching. If there is nothing to find, the report says so and th
 finding nothing.</p>
 <p class="hint"><b>How to order the audit:</b> pay by card on the button above — the five working days
 start when the payment shows. Or email
-<a href="mailto:maxim.pkk@gmail.com?subject=agent%20spend%20audit">maxim.pkk@gmail.com</a> — the reply
+<a href="/contact?ref=page">/contact</a> — the reply
 carries the scope line and a USDC address on Base (an invoice instead, if you need one). The audit is
 paid before the five working days start; undelivered work is refunded in USDC to the paying address.</p>
 <p class="hint">Not ready to order? <a href="/free-scan">Send one CSV and get a free scan first</a> —
@@ -669,7 +669,7 @@ that returned “no issues”. No keys, no customer data, no private prompts.</p
 generation provenance, mandate authority — plus the rule that fired and one concrete fix.</p>
 <p><strong>What we do not do:</strong> no “100% safe”, no legal opinion, no recovery promise.
 If the artifact is fine, the review says it is fine.</p>
-<a class="cta" href="mailto:maxim.pkk@gmail.com?subject=attest%20review">Email one artifact</a>
+<a class="cta" href="/contact?topic=waitlist">Email one artifact</a>
 </div>
 <p class="muted">Prefer self-serve? <a href="/start">100 free checks for 30 days</a> ·
 <a href="/demo">demo</a> · <a href="/plans">pricing</a>. The review is free because nobody has paid yet;
