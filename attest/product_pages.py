@@ -459,6 +459,8 @@ nothing found — no fee.</p>
 </div>
 
 <h2>What file to send</h2>
+<p class="meta"><b>CSV only.</b> Excel: <i>File → Save as → CSV</i>. PDF and screenshots are not accepted —
+the scan counts numbers, and a picture cannot be counted honestly.</p>
 <p>A CSV export of what your agent spent — from your billing dashboard, your wallet indexer,
 or a table you keep by hand. One row per transaction.</p>
 <table>
@@ -470,6 +472,10 @@ or a table you keep by hand. One row per transaction.</p>
 <tr><td><code>tx_hash</code></td><td>The transaction, if there is one</td></tr>
 </table>
 <p class="meta">No file at hand? <a download="sample-spend.csv" href="data:text/csv;charset=utf-8,date%2Camount%2Casset%2Cpayee%2Ctx_hash%0A2026-11-01%2C0.42%2CUSDC%2Capi.vendor.example%2C0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%0A2026-11-01%2C0.42%2CUSDC%2Capi.vendor.example%2C0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb%0A2026-11-02%2C0.05%2CUSDC%2Capi.other.example%2C0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc%0A2026-11-03%2C1.00%2CUSDC%2Capi.vendor.example%2C0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd%0A2026-11-04%2Cerror%2CUSDC%2Capi.other.example%2C0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee%0A2026-11-05%2C0.10%2CUSDC%2Capi.vendor.example%2C0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff%0A">Download a synthetic sample (6 rows, including one duplicate)</a> — it shows the format, nothing of ours.</p>
+<p class="meta"><b>Excel and PDF:</b> if your log lives in Excel, use <i>File → Save as → CSV</i> and send
+that — the scan reads values, not formatting. PDF and screenshots are <b>not accepted</b> here: the scan needs
+numbers it can count, and a picture of a table cannot be counted honestly. If you only have a PDF, say so in
+the message; that is the $19 audit, not the free scan.</p>
 <p class="meta">These are the columns that make the scan cheap, not a requirement: a file without them
 is still read, and the reply says what could not be checked. Up to 200 KB, header row included.
 Nothing about your file is published; it is read for this scan and kept private.</p>
@@ -677,7 +683,8 @@ the checks themselves are not an automated verdict, and there is no score.</p>
 it is answered on Monday; sent on a Russian public holiday, on the next working day. This is a person
 reading your file, not a script, and there is no automatic verdict.</p>
 <ul>
-<li>One file, up to <b>__MAX_KB__ KB</b>, header row included.</li>
+<li>One file, up to <b>__MAX_KB__ KB</b>, header row included. <b>CSV only</b> — Excel: <i>Save as → CSV</i>;
+PDF and screenshots are not accepted.</li>
 <li>One file per request; asks for more than that are read in turn, not in parallel.</li>
 <li>Reply within <b>one business day</b> — a person reads it, so it does not arrive in seconds.</li>
 <li>The reply says what could not be checked. Missing columns are named, not guessed.</li>
