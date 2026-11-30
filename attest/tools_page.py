@@ -37,6 +37,18 @@ def tools_page() -> str:
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Простые инструменты — attest</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Простые инструменты — attest">
+<meta property="og:description" content="Готовые инструменты для таблиц, ответов по документам и защиты формы: цена и что входит.">
+<meta property="og:url" content="https://attest.rta.lat/tools">
+<meta property="og:site_name" content="attest">
+<meta property="og:image" content="https://attest.rta.lat/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Простые инструменты — attest">
+<meta name="twitter:description" content="Готовые инструменты для таблиц, ответов по документам и защиты формы: цена и что входит.">
+<meta name="twitter:image" content="https://attest.rta.lat/og.png">
 <style>
 :root{{color-scheme:dark}}
 body{{margin:0;background:#0d1117;color:#e6edf3;font:16px/1.55 system-ui,sans-serif}}

@@ -486,6 +486,18 @@ _PLANS_HTML = """<!doctype html><html lang="en"><head><meta charset=utf-8>
 <title>attest — pricing</title>
 <meta name="description" content="attest pricing: a free verifier, an agent spend audit at $199, an Agent Trust Desk pilot at $1,500 then $299/month, and developer access at $0.005 per call or $99 for 30 days.">
 <link rel="canonical" href="https://attest.rta.lat/plans">
+<meta property="og:type" content="website">
+<meta property="og:title" content="attest — pricing">
+<meta property="og:description" content="Free verifier, agent spend audit $199, Trust Desk pilot $1,500, developer access $0.005/call or $99/30 days.">
+<meta property="og:url" content="https://attest.rta.lat/plans">
+<meta property="og:site_name" content="attest">
+<meta property="og:image" content="https://attest.rta.lat/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="attest — pricing">
+<meta name="twitter:description" content="Free verifier, agent spend audit $199, Trust Desk pilot $1,500, developer access $0.005/call or $99/30 days.">
+<meta name="twitter:image" content="https://attest.rta.lat/og.png">
 <style>
  body{background:#0b0d12;color:#e8ecf4;font:16px/1.65 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:44px 22px 80px}
  h1{font-size:28px;margin:0 0 6px} h2{font-size:18px;margin:30px 0 10px}
