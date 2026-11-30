@@ -230,6 +230,19 @@ def _scan_page_raw() -> str:
 <title>MCP server scan — check tools, annotations and hidden instructions | attest</title>
 <meta name="description" content="Scan any MCP server in 30 seconds: which tools can move money or state, whether annotations exist, and whether descriptions contain hidden instructions. No account, five scans a day free.">
 <link rel="canonical" href="https://attest.rta.lat/scan">
+<!-- 30.11.2026: у страницы не было OG-тегов — ссылка в X/TG/HN показывалась голым URL без превью. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="MCP server scan — check tools, annotations and hidden instructions">
+<meta property="og:description" content="Scan any MCP server in 30 seconds: which tools can move money or state, whether annotations exist, and whether descriptions try to instruct the agent. Free, no account.">
+<meta property="og:url" content="https://attest.rta.lat/scan">
+<meta property="og:site_name" content="attest">
+<meta property="og:image" content="https://attest.rta.lat/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MCP server scan in 30 seconds">
+<meta name="twitter:description" content="Which tools can spend, write or delete — and whether anything stops them. Free, no account.">
+<meta name="twitter:image" content="https://attest.rta.lat/og.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MCP server scan — what your agent can do, and what it cannot stop">
 <meta property="og:description" content="Paste an MCP server URL: tools that move money, missing annotations, instructions hidden in descriptions. Free, no account.">
