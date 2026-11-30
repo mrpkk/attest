@@ -135,15 +135,34 @@ def _text(tool: dict) -> str:
     return " ".join(parts).lower()
 
 
+def _readonly(tool: dict) -> bool | None:
+    """Что говорит сам сервер: True — только чтение, False — меняет, None — молчит."""
+    ann = tool.get("annotations") or {}
+    if ann.get("readOnlyHint") is True:
+        return True
+    if ann.get("readOnlyHint") is False or ann.get("destructiveHint") is True:
+        return False
+    return None
+
+
 def analyze(tools: list[dict]) -> dict:
-    """Чистая функция: список инструментов → находки и счёт риска."""
+    """Чистая функция: список инструментов → находки и счёт риска.
+
+    Score — это РИСК: 0 — чисто, 100 — худший (30.11.2026, после живого tools/list
+    у Aziel: 17 меняющих состояние из 36, а по именам считалось 11). Раньше write
+    определялся только по имени и не читал annotations — теперь заявленный
+    readOnlyHint/destructiveHint важнее имени.
+    """
     total = len(tools)
     money, write, annotated = [], [], 0
     for t in tools:
         name = _name(t)
+        ro = _readonly(t)
         if any(w in name for w in MONEY_WORDS):
             money.append(name)
-        elif any(w in name for w in WRITE_WORDS):
+        elif ro is False:
+            write.append(name)
+        elif ro is None and any(w in name for w in WRITE_WORDS):
             write.append(name)
         if any(k in t for k in ("annotations", "readOnlyHint", "destructiveHint")):
             annotated += 1
@@ -161,8 +180,9 @@ def analyze(tools: list[dict]) -> dict:
         findings.append({
             "severity": "medium",
             "title": f"{len(write)} инструмент(ов) меняют состояние",
-            "detail": "Запись/удаление/исполнение без подтверждения человеком — " +
-                      "классический путь к необратимым действиям.",
+            "detail": "Запись/удаление/исполнение: по имени или по заявленному " +
+                      "destructiveHint/readOnlyHint=false. Клиент показывает подтверждение " +
+                      "только если сервер объявил это в annotations — иначе действие проходит молча.",
         })
     if total and annotated < total:
         findings.append({

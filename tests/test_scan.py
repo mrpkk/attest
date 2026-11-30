@@ -80,3 +80,14 @@ def test_fetch_tools_reports_bad_endpoint(monkeypatch):
 def test_scan_page_is_html():
     html = scan.scan_page()
     assert "<form" in html and "/api/scan" in html and "Scan" in html
+
+
+def test_readonly_annotation_beats_name():
+    """Живой tools/list важнее имени: delete_* с readOnlyHint=true — не запись."""
+    r = scan.analyze([_tool("delete_preview", annotations={"readOnlyHint": True})])
+    assert r["write_tools"] == []
+
+
+def test_destructive_annotation_marks_write_even_with_quiet_name():
+    r = scan.analyze([_tool("lookup", annotations={"destructiveHint": True})])
+    assert r["write_tools"] == ["lookup"]
