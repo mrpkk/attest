@@ -166,6 +166,9 @@ class Metrics:
     """Счётчики событий. Потокобезопасны: сервис многопоточный."""
 
     views: dict[str, int] = field(default_factory=dict)
+    # 01.12.2026: просмотры считались только по каналу, поэтому «сколько людей зашло на /scan»
+    # было неизвестно — верх воронки по продукту не отделялся от главной и /store.
+    pages: dict[str, int] = field(default_factory=dict)
     checks: dict[str, int] = field(default_factory=dict)
     paid: dict[str, int] = field(default_factory=dict)
     revenue_atoms: int = 0
@@ -211,11 +214,13 @@ class Metrics:
 
     # ---- запись -------------------------------------------------------
 
-    def view(self, channel: str, agent: str | None = None) -> None:
+    def view(self, channel: str, agent: str | None = None, page: str | None = None) -> None:
         if not self.enabled:
             return
         with self._lock:
             self._bounded(self.views, channel)
+            if page:
+                self._bounded(self.pages, page[:64])
             if agent:
                 self._note_agent(agent)
             self._touch()

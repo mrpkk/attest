@@ -1646,7 +1646,7 @@ class AttestHandler(BaseHTTPRequestHandler):
         # оставался невидимым, а 11к «direct» приходили с главной.
         if path in ("/", "/demo", "/pricing", "/article", "/free-scan", "/scan", "/store", "/docs/scan"):
             METRICS.view(channel_of(self.path, self.headers.get("Referer")),
-                         agent=self.headers.get("User-Agent"))
+                         agent=self.headers.get("User-Agent"), page=path)
             METRICS.save()
         if path == "/api/funnel":
             snap = METRICS.snapshot()
@@ -1721,6 +1721,10 @@ class AttestHandler(BaseHTTPRequestHandler):
                 "free_limit": self.free_tier.daily_limit,
                 "free_used": self.free_tier.used(client),
                 "free_remaining": self.free_tier.remaining(client),
+                # 01.12.2026: какие страницы реально смотрят и откуда пришли — без этого
+                # «трафик на /scan» нельзя ни подтвердить, ни опровергнуть.
+                "pages": dict(sorted(METRICS.pages.items(), key=lambda kv: -kv[1])[:10]),
+                "channels": dict(sorted(METRICS.views.items(), key=lambda kv: -kv[1])[:10]),
             })
         elif path == "/mcp":
             # A plain GET is a catalog health probe: answer 200. A client that
@@ -1933,7 +1937,7 @@ class AttestHandler(BaseHTTPRequestHandler):
             self._send_json(200, _server_card())
         elif path == "/hi":
             METRICS.view(channel_of(self.path, self.headers.get("Referer")),
-                         agent=self.headers.get("User-Agent"))
+                         agent=self.headers.get("User-Agent"), page=path)
             METRICS.save()
             page = _with_schema(landing_hi()).replace(
                 "__FREE_LIMIT__", str(self.free_tier.daily_limit))
