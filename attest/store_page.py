@@ -101,6 +101,9 @@ def store_page() -> str:
         _card("agent", "Free scan", "$0",
               f"One MCP server, {FREE_FINDINGS} findings. No account, no card.",
               "/scan?ref=store", "Scan now", badge="Start here"),
+        _card("agent", "AI Agent Risk Audit", "$499",
+              "",
+              "/agent-audit?ref=store", "See the audit"),
         _card("agent", "Founding audit", "$19", "One month of agent logs, one line of evidence per finding. "
               "First 10 teams. Nothing found — no fee.",
               "https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit-founding",
