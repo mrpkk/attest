@@ -37,3 +37,8 @@ def test_the_65_percent_claim_cites_a_source():
     html = audit_page()
     assert "65%" in html
     assert "kiteworks.com" in html and "April 2026" in html
+
+
+def test_page_links_to_the_cashier_product():
+    html = audit_page()
+    assert "agent-risk-audit-499" in html

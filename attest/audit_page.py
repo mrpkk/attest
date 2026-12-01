@@ -72,7 +72,8 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
   for a verdict, the report says so instead of guessing — the same rule the verifier uses.</p>
 
   <a class="btn" href="mailto:maxim.pkk@gmail.com?subject=AI%20Agent%20Risk%20Audit&body=Agent%20name%3A%0ATool%20list%20(export%20or%20docs)%3A%0ADeployment%3A%0ADeadline%3A">Start an audit — email the intake</a>
-  <p><small>Fixed price $499, paid before delivery. No subscription. Report is software-scale, not a penetration test or a legal opinion.</small></p>
+  <p><small>Fixed price $499, paid before delivery. No subscription. Report is software-scale, not a penetration test or a legal opinion.
+  Prefer to pay first? <a href="https://nidhipati.ailegal.legal/pay/card?product=agent-risk-audit-499">$499 by card</a> — the intake email follows the payment.</small></p>
 
   <p><small><a href="/">← attest</a> · <a href="/scan">free scan</a> · <a href="/catalogs">MCP catalogs</a></small></p>
 </div>
