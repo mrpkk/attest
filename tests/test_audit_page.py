@@ -19,3 +19,15 @@ def test_page_links_to_free_scan():
     html = audit_page()
     assert 'href="/scan"' in html
     assert 'href="/catalogs"' in html
+
+
+def test_page_links_to_a_real_sample_report():
+    html = audit_page()
+    assert 'href="/agent-audit/sample.pdf"' in html
+
+
+def test_sample_report_is_served():
+    from pathlib import Path
+    pdf = Path(__file__).resolve().parent.parent / "data" / "reports" / "sample-agent-audit.pdf"
+    assert pdf.is_file() and pdf.stat().st_size > 10_000
+    assert pdf.read_bytes().startswith(b"%PDF")

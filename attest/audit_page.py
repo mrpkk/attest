@@ -55,6 +55,9 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
     <li>Signed, verifiable report hash — anyone can check it was not edited after the fact.</li>
     <li>One round of written questions after delivery.</li>
   </ul>
+  <p class="note">Not ready to commit? <a href="/agent-audit/sample.pdf">Read a real report first</a> —
+  two pages, the same twelve checks on a public MCP endpoint, names withheld. It shows the table,
+  the evidence and the fix order you would get.</p>
 
   <h2>How it runs</h2>
   <table>

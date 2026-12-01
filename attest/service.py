@@ -1979,6 +1979,15 @@ class AttestHandler(BaseHTTPRequestHandler):
                 self._send(200, png.read_bytes(), "image/png")
             else:
                 self._send_json(404, {"error": "og.png not found"})
+        elif path == "/agent-audit/sample.pdf":
+
+            # Пример настоящего отчёта (2 страницы, имена скрыты). Без него страница
+            # обещает отчёт, но не показывает, как он выглядит.
+            pdf = Path(__file__).resolve().parent.parent / "data" / "reports" / "sample-agent-audit.pdf"
+            if pdf.is_file():
+                self._send(200, pdf.read_bytes(), "application/pdf")
+            else:
+                self._send_json(404, {"error": "sample not found"})
         elif path == "/robots.txt":
             self._send(200, _robots().encode("utf-8"),
                           "text/plain; charset=utf-8")
