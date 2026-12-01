@@ -1694,6 +1694,9 @@ class AttestHandler(BaseHTTPRequestHandler):
         elif path == "/tools":
             from .tools_page import tools_page
             self._send_html(tools_page())
+        elif path == "/agent-audit":
+            from .audit_page import audit_page
+            self._send_html(audit_page(), cache_seconds=300)
         elif path == "/hub":
             from .hub_page import hub_page
             self._send_html(hub_page())

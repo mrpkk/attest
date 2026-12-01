@@ -1,0 +1,80 @@
+"""Публичная страница услуги: AI Agent Risk Audit."""
+
+AUDIT_HTML = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Agent Risk Audit — 12 checks, 5 days, written report</title>
+<meta name="description" content="A fixed-scope audit of one AI agent: budget caps, kill switch, artifact verification, signed mandate, logs and spend. 12 checks, written report in 5 working days, $499.">
+<link rel="canonical" href="https://attest.rta.lat/agent-audit">
+<style>
+:root{--bg:#0b0d12;--ink:#e8e6df;--mut:#9aa0ad;--gold:#d9b26a;--line:#232735;--card:#12151d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:56px 22px 80px}
+.k{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:14px 0 10px;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:18px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:28px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card b{display:block;margin-bottom:4px}
+.price{display:flex;align-items:baseline;gap:12px;margin:26px 0 6px}
+.price .n{font-size:44px;font-weight:800}
+.price .p{color:var(--mut)}
+ul{padding-left:18px}li{margin:6px 0;color:var(--ink)}
+.note{color:var(--mut);font-size:14px;border-left:2px solid var(--line);padding-left:12px;margin:22px 0}
+a.btn{display:inline-block;background:var(--gold);color:#17130a;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:12px;margin-top:10px}
+small{color:var(--mut)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="k">Attest · fixed-scope service</div>
+  <h1>AI Agent Risk Audit</h1>
+  <p class="sub">One agent, twelve checks, a written report in five working days.
+  65% of organisations reported at least one security incident caused by an AI agent
+  in the past year. This audit tells you what your agent can do before it does it.</p>
+
+  <div class="price"><span class="n">$499</span><span class="p">one agent · one report · one round of questions</span></div>
+
+  <div class="grid">
+    <div class="card"><b>Budget</b>Can the agent spend money, and what caps it per call and per day?</div>
+    <div class="card"><b>Kill switch</b>Can you stop it without killing the host or losing the audit trail?</div>
+    <div class="card"><b>Artifacts</b>Is there an output you can verify after the fact — hash, signature, schema?</div>
+    <div class="card"><b>Mandate</b>Is the allowed action written down and signed, or implied by a prompt?</div>
+    <div class="card"><b>Logs and spend</b>Can you prove what it did and what it cost, per task?</div>
+    <div class="card"><b>Blast radius</b>What breaks if the model is wrong, and how far does it spread?</div>
+  </div>
+
+  <h2>What you get</h2>
+  <ul>
+    <li>A 6–10 page report: findings with severity, evidence (tool names, config lines), and a fix order.</li>
+    <li>A one-page summary for the board or the investment committee.</li>
+    <li>Signed, verifiable report hash — anyone can check it was not edited after the fact.</li>
+    <li>One round of written questions after delivery.</li>
+  </ul>
+
+  <h2>How it runs</h2>
+  <table>
+    <tr><th>Day</th><th>What happens</th></tr>
+    <tr><td>0</td><td>You send the agent's tool list (MCP <code>tools/list</code> export or docs), the model, and how it is deployed.</td></tr>
+    <tr><td>1–3</td><td>Twelve checks: inventory, permissions, budget, stop path, receipts, logs, data access, dependencies.</td></tr>
+    <tr><td>4–5</td><td>Report, fix order, call or written Q&amp;A.</td></tr>
+  </table>
+
+  <p class="note">No access to production keys or customer data needed. If the evidence is not enough
+  for a verdict, the report says so instead of guessing — the same rule the verifier uses.</p>
+
+  <a class="btn" href="mailto:maxim.pkk@gmail.com?subject=AI%20Agent%20Risk%20Audit&body=Agent%20name%3A%0ATool%20list%20(export%20or%20docs)%3A%0ADeployment%3A%0ADeadline%3A">Start an audit — email the intake</a>
+  <p><small>Fixed price $499, paid before delivery. No subscription. Report is software-scale, not a penetration test or a legal opinion.</small></p>
+
+  <p><small><a href="/">← attest</a> · <a href="/scan">free scan</a> · <a href="/catalogs">MCP catalogs</a></small></p>
+</div>
+</body>
+</html>"""
+
+
+def audit_page() -> str:
+    return AUDIT_HTML
