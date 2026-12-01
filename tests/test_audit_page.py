@@ -31,3 +31,9 @@ def test_sample_report_is_served():
     pdf = Path(__file__).resolve().parent.parent / "data" / "reports" / "sample-agent-audit.pdf"
     assert pdf.is_file() and pdf.stat().st_size > 10_000
     assert pdf.read_bytes().startswith(b"%PDF")
+
+
+def test_the_65_percent_claim_cites_a_source():
+    html = audit_page()
+    assert "65%" in html
+    assert "kiteworks.com" in html and "April 2026" in html

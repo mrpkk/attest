@@ -35,7 +35,8 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
   <h1>AI Agent Risk Audit</h1>
   <p class="sub">One agent, twelve checks, a written report in five working days.
   65% of organisations reported at least one security incident caused by an AI agent
-  in the past year. This audit tells you what your agent can do before it does it.</p>
+  in the past year (<a href="https://kiteworks.com/cybersecurity-risk-management/ai-agent-security-incidents-2026" rel="noopener">Kiteworks, April 2026</a>).
+  This audit tells you what your agent can do before it does it.</p>
 
   <div class="price"><span class="n">$499</span><span class="p">one agent · one report · one round of questions</span></div>
 
@@ -56,8 +57,8 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
     <li>One round of written questions after delivery.</li>
   </ul>
   <p class="note">Not ready to commit? <a href="/agent-audit/sample.pdf">Read a real report first</a> —
-  two pages, the same twelve checks on a public MCP endpoint, names withheld. It shows the table,
-  the evidence and the fix order you would get.</p>
+  the two-page version of the same twelve checks on a public MCP endpoint, names withheld. The paid
+  audit adds per-tool evidence, the deployment review and the fix order.</p>
 
   <h2>How it runs</h2>
   <table>
