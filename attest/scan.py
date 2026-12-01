@@ -411,6 +411,8 @@ point-in-time read, not a watchdog.</p>
 <b>Want the full report?</b> One month of logs, one line of evidence per finding.
 <a href="https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit-founding&ref=scan-page">$19 founding audit <s>$199</s> · first 10 teams</a> —
 or reply to the email and we'll send the checklist.
+<br><small>Auditing the agent itself? <a href="/agent-audit?ref=scan-cta">twelve checks, $499</a> ·
+<a href="/agent-audit/sample.pdf?ref=scan-cta">two-page sample</a>.</small>
 </div>
 <script>
 const f=document.getElementById('f'),u=document.getElementById('u'),b=document.getElementById('b'),o=document.getElementById('out'),cta=document.getElementById('cta');

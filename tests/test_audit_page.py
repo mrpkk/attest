@@ -17,7 +17,7 @@ def test_page_has_honest_limits():
 
 def test_page_links_to_free_scan():
     html = audit_page()
-    assert 'href="/scan"' in html
+    assert 'href="/scan?ref=agent-audit"' in html
     assert 'href="/catalogs"' in html
 
 

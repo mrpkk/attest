@@ -75,7 +75,7 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
   <p><small>Fixed price $499, paid before delivery. No subscription. Report is software-scale, not a penetration test or a legal opinion.
   Prefer to pay first? <a href="https://nidhipati.ailegal.legal/pay/card?product=agent-risk-audit-499">$499 by card</a> — the intake email follows the payment.</small></p>
 
-  <p><small><a href="/">← attest</a> · <a href="/scan">free scan</a> · <a href="/catalogs">MCP catalogs</a></small></p>
+  <p><small><a href="/">← attest</a> · <a href="/scan?ref=agent-audit">free scan</a> · <a href="/catalogs">MCP catalogs</a></small></p>
 </div>
 </body>
 </html>"""
