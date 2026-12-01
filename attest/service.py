@@ -1465,6 +1465,7 @@ def _sitemap() -> str:
     urls = "".join(
         f"<url><loc>{base}{page}</loc><lastmod>{lastmod}</lastmod></url>"
         for page in ("", "/hi", "/demo", "/plans", "/article", "/catalogs",
+                     "/agent-audit",
                      "/start", "/privacy", "/deny-evidence",
                      "/eu-ai-act-evidence", "/mcp-security-pass",
                      "/eu-ai-act", "/mcp-security", "/trust-desk", "/proof-of-place",
