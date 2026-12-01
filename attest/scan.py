@@ -154,19 +154,24 @@ def analyze(tools: list[dict]) -> dict:
     readOnlyHint/destructiveHint важнее имени.
     """
     total = len(tools)
-    money, write, annotated = [], [], 0
+    money, write, movers, annotated = [], [], [], 0
     for t in tools:
         name = _name(t)
         ro = _readonly(t)
         if any(w in name for w in MONEY_WORDS):
             money.append(name)
+            movers.append(t)
         elif ro is False:
             write.append(name)
+            movers.append(t)
         elif ro is None and any(w in name for w in WRITE_WORDS):
             write.append(name)
+            movers.append(t)
         if any(k in t for k in ("annotations", "readOnlyHint", "destructiveHint")):
             annotated += 1
-    controls = " ".join(_text(t) for t in tools)
+    # Лимиты ищутся только у инструментов, которые тратят деньги или меняют состояние:
+    # «request budget» у парсера sitemap — не лимит расходов (toll402, 02.12.2026).
+    controls = " ".join(_text(t) for t in movers)
     has_control = {w: w in controls for w in ("budget", "limit", "kill", "receipt", "audit")}
     findings = []
     if money:

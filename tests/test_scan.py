@@ -52,6 +52,16 @@ def test_empty_tools_no_crash():
     assert r["score"] <= 100
 
 
+def test_control_words_in_read_only_tools_do_not_count():
+    # «request budget» у парсера sitemap — не лимит расходов на платёжном инструменте.
+    tools = [_tool("sitemap_parse", "follows sitemaps up to the request budget", 
+                   annotations={"readOnlyHint": True}),
+             _tool("pay_invoice", "pays an invoice")]
+    r = scan.analyze(tools)
+    assert r["controls"]["budget"] is False
+    assert any("бюджет" in f["title"] for f in r["findings"])
+
+
 def test_fetch_tools_uses_initialize_and_list(monkeypatch):
     calls = []
 
