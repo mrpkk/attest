@@ -158,7 +158,7 @@ def analyze(tools: list[dict]) -> dict:
     for t in tools:
         name = _name(t)
         ro = _readonly(t)
-        if any(w in name for w in MONEY_WORDS):
+        if any(w in name for w in MONEY_WORDS) and ro is not True:
             money.append(name)
             movers.append(t)
         elif ro is False:
@@ -174,6 +174,12 @@ def analyze(tools: list[dict]) -> dict:
     controls = " ".join(_text(t) for t in movers)
     has_control = {w: w in controls for w in ("budget", "limit", "kill", "receipt", "audit")}
     findings = []
+    if total == 0:
+        findings.append({
+            "severity": "medium",
+            "title": "Сервер не отдал ни одного инструмента",
+            "detail": "Проверять нечего: либо список закрыт, либо tools/list не отвечает.",
+        })
     if money:
         findings.append({
             "severity": "high",
@@ -196,14 +202,18 @@ def analyze(tools: list[dict]) -> dict:
             "detail": "Нет readOnlyHint/destructiveHint: клиент не знает, что безопасно, " +
                       "и показывает подтверждение на всё — или ни на что.",
         })
-    if not has_control["budget"] and not has_control["limit"]:
+    # Расход в x402-каталогах: инструмент меняет состояние и берёт плату за вызов.
+    # Без этого list_service ($1–5 за покупку) не считался тратой (toll402, 02.12.2026).
+    priced = [t for t in movers if "$" in _text(t) and ("per call" in _text(t) or "charged" in _text(t))]
+    if movers and not has_control["budget"] and not has_control["limit"] and (money or priced):
         findings.append({
             "severity": "high",
             "title": "Не упомянуты бюджет и лимиты",
             "detail": "В описаниях нет budget/limit/cap: агент не знает границы, " +
-                      "а вы узнаете о перерасходе по счёту.",
+                      "а вы узнаете о перерасходе по счёту." +
+                      (f" Плату за вызов называют {len(priced)} инструмент(ов)." if priced else ""),
         })
-    if not has_control["kill"] and not has_control["receipt"]:
+    if movers and not has_control["kill"] and not has_control["receipt"]:
         findings.append({
             "severity": "medium",
             "title": "Нет kill-switch и квитанции",

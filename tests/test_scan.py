@@ -62,6 +62,21 @@ def test_control_words_in_read_only_tools_do_not_count():
     assert any("бюджет" in f["title"] for f in r["findings"])
 
 
+def test_read_only_tool_with_money_name_is_not_a_spender():
+    # toll402: invoice_no_jp_validate и x402_payment_decode объявлены readOnlyHint=true —
+    # они проверяют и декодируют, а не тратят. Настоящий расход — у list_service.
+    tools = [_tool("x402_payment_decode", "decodes a payment payload, offline",
+                   annotations={"readOnlyHint": True}),
+             _tool("invoice_no_jp_validate", "validates a number, offline",
+                   annotations={"readOnlyHint": True}),
+             _tool("list_service", "buys a listing, $1 per call",
+                   annotations={"readOnlyHint": False})]
+    r = scan.analyze(tools)
+    assert r["money_tools"] == []
+    assert r["write_tools"] == ["list_service"]
+    assert all("деньги" not in f["title"] for f in r["findings"])
+
+
 def test_fetch_tools_uses_initialize_and_list(monkeypatch):
     calls = []
 
