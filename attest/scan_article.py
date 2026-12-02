@@ -9,6 +9,7 @@ from __future__ import annotations
 from .product_pages import _shell
 
 BODY = """
+<h1>MCP server scan: what the public tools/list shows</h1>
 <p class="lead">An MCP server is a set of tools your agent can call. Before you connect one, you can read
 what it exposes — the public <code>tools/list</code> answer — and decide whether the surface is worth
 the risk. That is what an MCP server scan does, and this page explains what it shows, what it cannot,
