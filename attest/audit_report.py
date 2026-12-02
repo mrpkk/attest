@@ -132,6 +132,17 @@ def build(url: str) -> str:
     for n in names:
         by_kind["money" if n in money else "writes" if n in write else "reads"] += 1
 
+    median_note = ""
+    try:
+        import json as _json
+        from pathlib import Path as _Path
+        b = _json.loads((_Path(__file__).resolve().parent.parent / "data" / "benchmark.json").read_text(encoding="utf-8"))
+        if b["summary"].get("reachable"):
+            median_note = (f" For context, the median score across {b['summary']['reachable']} public MCP servers"
+                           f" we scanned is {int(b['summary']['score_median'])}.")
+    except Exception:  # noqa: BLE001 — нет замера, отчёт живёт без сравнения
+        pass
+
     today = dt.date.today().isoformat()
     out = [
         f"# AI Agent Risk Audit — {urllib.parse.urlparse(url).netloc}",
@@ -141,7 +152,7 @@ def build(url: str) -> str:
         "**Scope.** The public MCP endpoint and the controls each tool declares. No production keys,",
         "no customer data, no live purchases.",
         "",
-        f"**Result: risk {result['score']} / 100** (higher is worse).",
+        f"**Result: risk {result['score']} / 100** (higher is worse).{median_note}",
         "",
         "## What the endpoint declares",
         "",
