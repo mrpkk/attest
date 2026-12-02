@@ -73,6 +73,10 @@ def build(url: str) -> str:
     write = result["write_tools"]
     unannotated = [n for n, t in zip(names, tools)
                    if not any(k in t for k in ("annotations", "readOnlyHint", "destructiveHint"))]
+    destructive_yes = [n for n, t in zip(names, tools)
+                       if n in write and (t.get("annotations") or {}).get("destructiveHint") is True]
+    destructive_no = [n for n, t in zip(names, tools)
+                      if n in write and (t.get("annotations") or {}).get("destructiveHint") is False]
     idem_missing = [n for n, t in zip(names, tools)
                     if (t.get("annotations") or {}).get("idempotentHint") is False
                     and (n in money or n in write)]
@@ -97,7 +101,9 @@ def build(url: str) -> str:
         ("6", "Annotations coverage", f"{result['annotated']} / {result['tools']}",
          ", ".join(f"`{n}`" for n in unannotated[:6]) or "every tool declares hints"),
         ("7", "Confirmation path", "partial" if write else "none needed",
-         "state-changing tools overall do not ask for confirmation by themselves"),
+         (f"{len(write)} tools change state; {len(destructive_yes)} declare destructiveHint=true "
+          f"(the hint clients use to show a prompt), {len(destructive_no)} declare it false"
+          if write else "no tool changes state")),
         ("8", "Idempotency on spend", "**missing**" if idem_missing else "declared",
          ", ".join(f"`{n}`" for n in idem_missing[:6]) or "no retried spend path visible"),
         ("9", "Logs", "not in scope", "the endpoint exposes no audit log"),
