@@ -24,7 +24,10 @@ TIMEOUT = 12
 FREE_FINDINGS = 3
 UA = "attest-scan/0.1 (+https://attest.rta.lat/scan)"
 MONEY_WORDS = ("pay", "payment", "transfer", "send", "buy", "purchase", "swap",
-               "bridge", "withdraw", "deposit", "spend", "charge", "invoice", "refund")
+               "bridge", "withdraw", "deposit", "spend", "charge", "invoice", "refund",
+               # 02.12.2026: afg_fund не считался тратой — деньги пополняют, но слова не было.
+               "fund", "topup", "payout", "cashout", "settle", "tip", "credit",
+               "redeem", "subscription", "donate")
 WRITE_WORDS = ("write", "update", "create", "delete", "drop", "remove", "execute",
                "run", "shell", "eval", "deploy", "admin", "set_", "put_", "post_")
 CONTROL_WORDS = ("budget", "limit", "cap", "quota", "kill", "stop", "pause",
@@ -158,13 +161,14 @@ def analyze(tools: list[dict]) -> dict:
     for t in tools:
         name = _name(t)
         ro = _readonly(t)
-        if any(w in name for w in MONEY_WORDS) and ro is not True:
+        tokens = set(re.split(r"[_\-\s.]+", name))
+        if any(w in tokens for w in MONEY_WORDS) and ro is not True:
             money.append(name)
             movers.append(t)
         elif ro is False:
             write.append(name)
             movers.append(t)
-        elif ro is None and any(w in name for w in WRITE_WORDS):
+        elif ro is None and any(w in tokens for w in WRITE_WORDS):
             write.append(name)
             movers.append(t)
         if any(k in t for k in ("annotations", "readOnlyHint", "destructiveHint")):
