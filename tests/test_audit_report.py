@@ -33,3 +33,19 @@ def test_report_never_claims_a_penetration_test(monkeypatch):
                                                              "error": "", "headers": {}})
     text = audit_report.build("https://example.com/mcp")
     assert "Not a penetration test" in text
+
+
+def test_declared_prices_are_listed_for_spending_tools(monkeypatch):
+    tools = [
+        _tool("buy_badge", "buys a badge, $5 per call", annotations={"readOnlyHint": False}),
+        _tool("pay_invoice", "pays an invoice, 0.25 USDC per call", annotations={"readOnlyHint": False}),
+        _tool("read_doc", "reads", annotations={"readOnlyHint": True}),
+    ]
+    monkeypatch.setattr(scan, "fetch_tools", lambda url: tools)
+    monkeypatch.setattr(audit_report, "probe", lambda url: {"resources": 0, "prompts": 0,
+                                                             "error": "", "headers": {}})
+    text = audit_report.build("https://example.com/mcp")
+    assert "What the spending tools cost" in text
+    assert "| `buy_badge` | 5 |" in text
+    assert "| `pay_invoice` | 0.25 |" in text
+    assert "`read_doc`" not in text.split("What the spending tools cost")[1].split("## Findings")[0]

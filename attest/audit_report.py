@@ -110,6 +110,18 @@ def build(url: str) -> str:
         ("12", "Failure behaviour", "observed", extra["error"] or "no error contract observed"),
     ]
 
+    import re as _re
+    prices = []
+    for n, t in zip(names, tools):
+        if n not in money and n not in write:
+            continue
+        text = scan._text(t)
+        found = _re.findall(r"\$([0-9]+(?:\.[0-9]+)?)", text)
+        if not found:
+            found = _re.findall(r"([0-9]+(?:\.[0-9]+)?)\s*usdc", text)
+        if found:
+            prices.append((n, found[0]))
+
     by_kind = Counter()
     for n in names:
         by_kind["money" if n in money else "writes" if n in write else "reads"] += 1
@@ -138,6 +150,11 @@ def build(url: str) -> str:
         "## The twelve checks",
         "",
         _table(checks),
+        "## What the spending tools cost, as declared",
+        "",
+        ("| Tool | Declared price per call |\n|---|---|\n" +
+         "\n".join(f"| `{n}` | {p} |" for n, p in prices) + "\n") if prices else
+        "No money or state-changing tool in this list states a price per call.\n",
         "## Findings",
         "",
     ]
