@@ -15,6 +15,9 @@ def test_report_marks_unknowns_and_lists_money(monkeypatch):
         _tool("delete_all", "deletes everything", annotations={"readOnlyHint": False, "destructiveHint": True}),
     ]
     monkeypatch.setattr(scan, "fetch_tools", lambda url: tools)
+    monkeypatch.setattr(audit_report, "probe", lambda url: {"resources": 0, "prompts": 0,
+                                                             "error": "code -32601: Method not found",
+                                                             "headers": {}})
     text = audit_report.build("https://example.com/mcp")
     assert "Tools that move money | **1**" in text
     assert "`pay_invoice`" in text
@@ -26,5 +29,7 @@ def test_report_marks_unknowns_and_lists_money(monkeypatch):
 
 def test_report_never_claims_a_penetration_test(monkeypatch):
     monkeypatch.setattr(scan, "fetch_tools", lambda url: [_tool("read_doc", "reads")])
+    monkeypatch.setattr(audit_report, "probe", lambda url: {"resources": 0, "prompts": 0,
+                                                             "error": "", "headers": {}})
     text = audit_report.build("https://example.com/mcp")
     assert "Not a penetration test" in text

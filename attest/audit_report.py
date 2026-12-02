@@ -15,10 +15,46 @@ import argparse
 import datetime as dt
 import sys
 import urllib.parse
+import urllib.request
 from collections import Counter
 from pathlib import Path
 
 from attest import scan
+
+
+def probe(url: str) -> dict:
+    """Что ещё видно снаружи: ресурсы, промпты, контракт ошибки, заголовки."""
+    out = {"resources": None, "prompts": None, "error": "", "headers": {}}
+    init = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                       "clientInfo": {"name": "attest-audit", "version": "0.1"}}}
+    try:
+        _, sid = scan._rpc(url, init)
+        scan._rpc(url, {"jsonrpc": "2.0", "method": "notifications/initialized"}, sid)
+    except Exception:  # noqa: BLE001
+        sid = ""
+    for key, method in (("resources", "resources/list"), ("prompts", "prompts/list")):
+        try:
+            r, _ = scan._rpc(url, {"jsonrpc": "2.0", "id": 2, "method": method, "params": {}}, sid)
+            out[key] = len((r.get("result") or {}).get(method.split("/")[0], []) or [])
+        except Exception as exc:  # noqa: BLE001
+            out[key] = f"not exposed ({type(exc).__name__})"
+    try:
+        r, _ = scan._rpc(url, {"jsonrpc": "2.0", "id": 3, "method": "attest/nonexistent", "params": {}}, sid)
+        err = r.get("error") or {}
+        out["error"] = f"code {err.get('code')}: {str(err.get('message'))[:80]}" if err else "no error object"
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = f"request failed: {type(exc).__name__}"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": scan.UA})
+        with scan._OPENER.open(req, timeout=15) as resp:
+            for h in ("server", "strict-transport-security", "content-type", "x-content-type-options"):
+                v = resp.headers.get(h)
+                if v:
+                    out["headers"][h] = v[:60]
+    except Exception:  # noqa: BLE001 — GET мог не поддерживаться, это не ошибка аудита
+        pass
+    return out
 
 
 def _table(rows: list[tuple[str, str, str]]) -> str:
@@ -29,6 +65,7 @@ def _table(rows: list[tuple[str, str, str]]) -> str:
 def build(url: str) -> str:
     tools = scan.fetch_tools(url)
     result = scan.analyze(tools)
+    extra = probe(url)
     names = [scan._name(t) for t in tools]
     tokens = {n: set(__import__("re").split(r"[_\-\s.]+", n)) for n in names}
 
@@ -64,9 +101,13 @@ def build(url: str) -> str:
         ("8", "Idempotency on spend", "**missing**" if idem_missing else "declared",
          ", ".join(f"`{n}`" for n in idem_missing[:6]) or "no retried spend path visible"),
         ("9", "Logs", "not in scope", "the endpoint exposes no audit log"),
-        ("10", "Data access", "not probed", "resources were not requested"),
-        ("11", "Dependencies", "unknown", "runtime and upstream services are not declared"),
-        ("12", "Failure behaviour", "unknown", "no error contract documented in the tool list"),
+        ("10", "Data access",
+         f"**{extra['resources']}** resources" if isinstance(extra["resources"], int) else "none exposed",
+         "resources/list answered" if isinstance(extra["resources"], int) else str(extra["resources"])),
+        ("11", "Dependencies", "unknown",
+         "transport headers: " + (", ".join(f"{k}={v}" for k, v in extra["headers"].items())[:120]
+                                  or "none returned")),
+        ("12", "Failure behaviour", "observed", extra["error"] or "no error contract observed"),
     ]
 
     by_kind = Counter()
@@ -104,6 +145,13 @@ def build(url: str) -> str:
         out += [f"### {f['title']} ({f['severity']})", "", f["detail"], ""]
 
     out += [
+        "## What the endpoint exposes besides tools",
+        "",
+        f"- resources/list: {extra['resources'] if extra['resources'] is not None else '—'}",
+        f"- prompts/list: {extra['prompts'] if extra['prompts'] is not None else '—'}",
+        f"- error contract: {extra['error'] or '—'}",
+        f"- headers: {', '.join(f'{k}={v}' for k, v in extra['headers'].items()) or '—'}",
+        "",
         "## Fix order",
         "",
     ]
