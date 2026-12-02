@@ -60,6 +60,9 @@ def catalogue() -> set[str]:
               str(PRICING["per_call"]["price"]), str(PRICING["free"]["price"])}
     for product in PACK_TIERS:
         prices |= tier_prices(product)
+    # 02.12.2026: аудит агента за $499 продаётся кассой nidhipati (product=agent-risk-audit-499),
+    # а не кассой attest. Ссылку и slug проверяет tests/test_audit_page.py, здесь — только сумма.
+    prices.add("499")
     return prices
 
 
