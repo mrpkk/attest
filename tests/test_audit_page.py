@@ -42,3 +42,16 @@ def test_the_65_percent_claim_cites_a_source():
 def test_page_links_to_the_cashier_product():
     html = audit_page()
     assert "agent-risk-audit-499" in html
+
+
+def test_sample_signature_is_linked_and_valid():
+    import pytest
+    from pathlib import Path
+    from attest import sign_report
+    html = audit_page()
+    assert "/agent-audit/sample.pdf.sig.json" in html
+    root = Path(__file__).resolve().parent.parent / "data" / "reports"
+    if not (root / "sample-agent-audit.pdf").exists():
+        pytest.skip("образец отчёта — данные вне git")
+    ok, meta = sign_report.check(root / "sample-agent-audit.pdf", root / "sample-agent-audit.sig.json")
+    assert ok and meta["fingerprint"]

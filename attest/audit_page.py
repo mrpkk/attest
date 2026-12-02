@@ -59,7 +59,9 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
   </ul>
   <p class="note">Not ready to commit? <a href="/agent-audit/sample.pdf">Read a real report first</a> —
   the two-page version of the same twelve checks on a public MCP endpoint, names withheld. The paid
-  audit adds per-tool evidence, the deployment review and the fix order.</p>
+  audit adds per-tool evidence, the deployment review and the fix order.
+  <a href="/agent-audit/sample.pdf.sig.json">The sample is signed</a> — check it against the
+  <a href="/.well-known/attest-report-key.json">public key</a>; the same signature ships with every paid report.</p>
 
   <h2>How it runs</h2>
   <table>

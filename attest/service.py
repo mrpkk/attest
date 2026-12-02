@@ -1988,6 +1988,15 @@ class AttestHandler(BaseHTTPRequestHandler):
                 self._send(200, pdf.read_bytes(), "application/pdf")
             else:
                 self._send_json(404, {"error": "sample not found"})
+        elif path == "/agent-audit/sample.pdf.sig.json":
+
+            # Подпись к тому же PDF: покупатель проверяет, что файл не меняли,
+            # не спрашивая нас. Формат описан в attest/sign_report.py.
+            sig = Path(__file__).resolve().parent.parent / "data" / "reports" / "sample-agent-audit.sig.json"
+            if sig.is_file():
+                self._send(200, sig.read_bytes(), "application/json; charset=utf-8")
+            else:
+                self._send_json(404, {"error": "signature not found"})
         elif path == "/robots.txt":
             self._send(200, _robots().encode("utf-8"),
                           "text/plain; charset=utf-8")
