@@ -1983,6 +1983,20 @@ class AttestHandler(BaseHTTPRequestHandler):
         elif path == "/benchmark":
             from attest.benchmark_page import benchmark_page  # noqa: PLC0415
             self._send(200, benchmark_page().encode("utf-8"), "text/html; charset=utf-8")
+        elif path == "/benchmark.json":
+
+            # Сырые данные для цитирования: имена серверов вырезаны, поля — только числа.
+            from attest.benchmark_page import DATA  # noqa: PLC0415
+            try:
+                raw = json.loads(DATA.read_text(encoding="utf-8"))
+                self._send_json(200, {
+                    "summary": raw["summary"],
+                    "collected": raw.get("collected", ""),
+                    "servers": [{k: v for k, v in row.items() if k != "host"} for row in raw["servers"]],
+                    "license": "CC0 — cite freely, no attribution required",
+                })
+            except Exception:  # noqa: BLE001
+                self._send_json(404, {"error": "benchmark not collected yet"})
         elif path == "/agent-audit/sample.pdf":
 
             # Пример настоящего отчёта (2 страницы, имена скрыты). Без него страница

@@ -43,6 +43,7 @@ NOT_API_DOCS = {
     "/eu-ai-act-evidence/sample.pdf",
     "/agent-audit", "/agent-audit/sample.pdf",  # страница услуги и пример отчёта, не API
     "/benchmark",  # публичный замер, страница для людей
+    "/benchmark.json",  # сырые данные замера без имён, CC0
     "/agent-audit/sample.pdf.sig.json",  # подпись образца
     # заказы конкретных продуктов: описаны на своих страницах
     "/api/audit-intent", "/api/eu-ai-act/order", "/api/mcp-security/order",

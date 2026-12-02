@@ -96,7 +96,7 @@ Sample: the first {s['attempted']} reachable entries of the registry at collecti
 { n } of which answered. Re-run on {html.escape(str(d.get('collected', 'the same day')))}.</p>
 <p><a class="cta" href="/scan?ref=benchmark">Scan your own server — free</a>
 <a class="cta" href="/agent-audit?ref=benchmark">Full audit, $499</a></p>
-<p><small>Method and raw distribution: same twelve checks as the <a href="/agent-audit/sample.pdf">sample report</a>.
+<p><small>Raw numbers, no host names, CC0: <a href="/benchmark.json">benchmark.json</a>. Method: same twelve checks as the <a href="/agent-audit/sample.pdf">sample report</a>.
 No customer data, no production keys, no live purchases.</small></p>
 </main></body></html>"""
 
