@@ -73,6 +73,9 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
     <tr><td>4–5</td><td>Report, fix order, call or written Q&amp;A.</td></tr>
   </table>
 
+  <p class="note">The receipt checks in this audit come from the same work that shaped Calends v1.73 —
+  per-member collection receipts, credited as <a href="https://calends.date/en/c/maxim/" rel="noopener">contributor No. 0006</a>.</p>
+
   <p class="note">No access to production keys or customer data needed. If the evidence is not enough
   for a verdict, the report says so instead of guessing — the same rule the verifier uses.</p>
 
