@@ -31,6 +31,9 @@ def test_all_sold_products_are_watched():
 def test_site_guard_and_sheet_doctor_are_really_executed(monkeypatch):
     """Не «касса 200», а реальные проверки: сайты отвечают, скрипт чистит файл."""
     monkeypatch.setattr(pw, "http_code", lambda url, timeout=15: 200)
+    # 02.12.2026: проверка не должна зависеть от сети — иначе «упал сторож» значит «упал интернет».
+    slugs = " ".join(pw.PRODUCTS)
+    monkeypatch.setattr(pw, "fetch", lambda url, timeout=15: (200, url + " " + slugs))
     monkeypatch.setattr(pw, "site_guard_ok", lambda: (True, "3 сайтов отвечают"))
     monkeypatch.setattr(pw, "sheet_doctor_ok", lambda: (True, '{"rows_in": 6}'))
     res = pw.check_products()
@@ -41,7 +44,7 @@ def test_site_guard_and_sheet_doctor_are_really_executed(monkeypatch):
 
 def test_broken_cashier_page_is_a_failure(monkeypatch):
     def code(url, timeout=15):
-        if "pay/card" in url:
+        if "/buy" in url:
             return (404, "") if "site-guard-year" in url else (200, url)
         return 200, url + " site-guard-year sheet-doctor doc-answer-box channel-vault-export"
 

@@ -135,7 +135,7 @@ DENY_PRICE_USD = 29.0
 AUDIT_PRICE_USD = 199
 # Демпинг-цена для первых 10 (21.11.2026): та же работа, ниже рынка, с дедлайном.
 AUDIT_FOUNDING_PRICE_USD = 19
-AUDIT_PAY_URL = "https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit"  # $199
+AUDIT_PAY_URL = "https://nidhipati.ailegal.legal/buy?product=agent-spend-audit"  # $199
 
 
 def _env_float(name: str, default: float) -> float:
@@ -532,10 +532,10 @@ report a human signs and the log that keeps running when nobody watches.</p>
  <div class="t"><b>Trust Desk</b><p class="p">$1,500 pilot</p><span class="hint">Ten business days, three artifacts, one revision round; then $299/mo if you keep it running. <a href="/trust-desk">Pay and start intake</a>.</span></div>
  <div class="t"><b>Enterprise</b><p class="p">On request</p><span class="hint">Private reserve confirmation, white-label receipts, the whole engine behind your brand.</span></div>
 </div>
-<p><a class="cta" id="audit-cta" href="https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit-founding"
+<p><a class="cta" id="audit-cta" href="https://nidhipati.ailegal.legal/buy?product=agent-spend-audit-founding"
  onclick="try{navigator.sendBeacon('/api/audit-intent')}catch(e){}">Pay by card — $19 (founding, first 10)</a></p>
 <p class="hint">Founding price ends after the first 10 teams; after that the audit is
-<a href="https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit">$199</a>.</p>
+<a href="https://nidhipati.ailegal.legal/buy?product=agent-spend-audit">$199</a>.</p>
 <p class="hint">Why start with an audit and not a subscription: a subscription asks to be trusted every month;
 a report can be read once and checked. The monthly re-check makes sense only after an audit found
 something worth watching. If there is nothing to find, the report says so and there is no fee for
@@ -628,7 +628,7 @@ in this window. With an email you get 100 checks and the key by mail.</p>
 keeps it running — or $49/30 days for India pricing. If you run agents with wallets, the
 paid product is different: an <strong>audit at $199</strong>,
 five working days, one line of evidence per finding — <a href="/plans">pricing</a> ·
-<a href="https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit">pay by card — $199</a> ·
+<a href="https://nidhipati.ailegal.legal/buy?product=agent-spend-audit">pay by card — $199</a> ·
 <a href="https://mrpkk.github.io/nidhipati/audit-sample.html">sample report</a> ·
 <a href="/demo">demo</a> · <a href="/article">why positional scanning</a></p>
 </div>
@@ -838,7 +838,7 @@ an exhausted quota is reported as an error, never as accepted.</p>
 and a report a human signs — read it once, check it yourself. Nothing found, no fee.
 <a href="/plans">pricing</a> ·
 <a href="https://nidhipati.ailegal.legal/site/sample-spend-audit.html">sample report</a></p>
-<p style="margin:10px 0 0"><a href="https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit" style="display:inline-block;background:#1c6b58;color:#eafff8;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Pay by card — $199</a></p>
+<p style="margin:10px 0 0"><a href="https://nidhipati.ailegal.legal/buy?product=agent-spend-audit" style="display:inline-block;background:#1c6b58;color:#eafff8;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Pay by card — $199</a></p>
 
 <h2 style="font-size:17px;margin:26px 0 6px">What 99 USDC / 30 days includes</h2>
 <ul class="hint" style="margin:6px 0 0 18px;padding:0">
@@ -983,7 +983,7 @@ review of one artifact is a separate offer, at <a href="/review">/review</a>.</p
      '# किसी भी x402 क्लाइंट से EIP-3009 प्राधिकरण पर हस्ताक्षर करें, फिर:'),
     ('<p class="hint">Source: <a href="https://github.com/mrpkk/attest">github.com/mrpkk/attest</a> ·\nBusinessMCP: <a href="https://businessmcp.com/mcp-servers/attest">marketplace</a> ·\nSet: <a href="https://indra.rta.lat">indra.rta.lat</a> · <a href="/hi">हिन्दी</a></p>',
      '<p class="hint">स्रोत: <a href="https://github.com/mrpkk/attest">github.com/mrpkk/attest</a> ·\nबिज़नेसMCP: <a href="https://businessmcp.com/mcp-servers/attest">मार्केटप्लेस</a> ·\nसेट: <a href="https://indra.rta.lat">indra.rta.lat</a> · <a href="/">English</a></p>'),
-    ('<h2 style="font-size:17px;margin:26px 0 6px">Need a human on it? Audit $199</h2>\n<p class="hint">One month of agent logs, five working days, one line of evidence per finding,\nand a report a human signs — read it once, check it yourself. Nothing found, no fee.\n<a href="/plans">pricing</a> ·\n<a href="https://nidhipati.ailegal.legal/site/sample-spend-audit.html">sample report</a></p>\n<p style="margin:10px 0 0"><a href="https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit" style="display:inline-block;background:#1c6b58;color:#eafff8;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Pay by card — $199</a></p>', '<h2 style="font-size:17px;margin:26px 0 6px">इसमें मानव चाहिए? ऑडिट $199</h2>\n<p class="hint">एक महीने के एजेंट लॉग, पाँच कार्यदिवस, हर निष्कर्ष के लिए एक साक्ष्य पंक्ति,\nऔर मानव द्वारा हस्ताक्षरित रिपोर्ट — एक बार पढ़ें, खुद जाँच लें। कुछ न मिला, तो कोई शुल्क नहीं।\n<a href="/plans">मूल्य</a> ·\n<a href="https://nidhipati.ailegal.legal/site/sample-spend-audit.html">नमूना रिपोर्ट</a></p>\n<p style="margin:10px 0 0"><a href="https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit" style="display:inline-block;background:#1c6b58;color:#eafff8;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">कार्ड से भुगतान करें — $199</a></p>'),
+    ('<h2 style="font-size:17px;margin:26px 0 6px">Need a human on it? Audit $199</h2>\n<p class="hint">One month of agent logs, five working days, one line of evidence per finding,\nand a report a human signs — read it once, check it yourself. Nothing found, no fee.\n<a href="/plans">pricing</a> ·\n<a href="https://nidhipati.ailegal.legal/site/sample-spend-audit.html">sample report</a></p>\n<p style="margin:10px 0 0"><a href="https://nidhipati.ailegal.legal/buy?product=agent-spend-audit" style="display:inline-block;background:#1c6b58;color:#eafff8;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Pay by card — $199</a></p>', '<h2 style="font-size:17px;margin:26px 0 6px">इसमें मानव चाहिए? ऑडिट $199</h2>\n<p class="hint">एक महीने के एजेंट लॉग, पाँच कार्यदिवस, हर निष्कर्ष के लिए एक साक्ष्य पंक्ति,\nऔर मानव द्वारा हस्ताक्षरित रिपोर्ट — एक बार पढ़ें, खुद जाँच लें। कुछ न मिला, तो कोई शुल्क नहीं।\n<a href="/plans">मूल्य</a> ·\n<a href="https://nidhipati.ailegal.legal/site/sample-spend-audit.html">नमूना रिपोर्ट</a></p>\n<p style="margin:10px 0 0"><a href="https://nidhipati.ailegal.legal/buy?product=agent-spend-audit" style="display:inline-block;background:#1c6b58;color:#eafff8;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">कार्ड से भुगतान करें — $199</a></p>'),
 )
 
 
@@ -2928,7 +2928,7 @@ document.getElementById('go').onclick = async () => {{
             # не вспомнит, что мы делаем ещё и аудит.
             "next_step": {
                 "audit": "https://attest.rta.lat/plans#audit",
-                "pay": "https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit",
+                "pay": "https://nidhipati.ailegal.legal/buy?product=agent-spend-audit",
                 "price_usd": 199,  # агент видит цену до перехода, а не узнаёт на кассе
                 "note": "If the file shows unexplained spend, the $199 audit covers one month "
                         "of logs with one line of evidence per finding. Nothing found — no fee.",

@@ -106,18 +106,18 @@ def store_page() -> str:
               "/agent-audit?ref=store", "See the audit"),
         _card("agent", "Founding audit", "$19", "One month of agent logs, one line of evidence per finding. "
               "First 10 teams. Nothing found — no fee.",
-              "https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit-founding",
+              "https://nidhipati.ailegal.legal/buy?product=agent-spend-audit-founding",
               "Start audit", old="$199", badge="First 10"),
         _card("agent", "KARTA receipt", "$19", "A written receipt for what your agent spent: per call, per payee, with the fix order.",
-              "https://nidhipati.ailegal.legal/pay/card?product=karta-report", "Buy report"),
+              "https://nidhipati.ailegal.legal/buy?product=karta-report", "Buy report"),
         _card("agent", "Drift mandate", "$79", "Hard limits, payee allowlist and a kill switch in front of your agent. Setup in 48 hours.",
-              "https://nidhipati.ailegal.legal/pay/card?product=drift-kill-switch", "Add limits"),
+              "https://nidhipati.ailegal.legal/buy?product=drift-kill-switch", "Add limits"),
         _card("simple", "Site Guard", "$49/yr", "Uptime every 5 minutes, SSL and domain expiry, alerts to Telegram. One site, 12 months.",
-              "https://nidhipati.ailegal.legal/pay/card?product=site-guard-year", "Guard my site"),
+              "https://nidhipati.ailegal.legal/buy?product=site-guard-year", "Guard my site"),
         _card("simple", "Doc Answer Box", "$49", "Upload documents, get a link that answers with citations and refuses when unsure. One team.",
-              "https://nidhipati.ailegal.legal/pay/card?product=doc-answer-box", "Open the box"),
+              "https://nidhipati.ailegal.legal/buy?product=doc-answer-box", "Open the box"),
         _card("simple", "Sheet Doctor", "$19", "Duplicates, whitespace, dates and broken rows: clean file plus a fix report. Up to 50k rows.",
-              "https://nidhipati.ailegal.legal/pay/card?product=sheet-doctor", "Clean my file"),
+              "https://nidhipati.ailegal.legal/buy?product=sheet-doctor", "Clean my file"),
         _card("simple", "Channel Vault", "soon", "Full export of a Telegram channel: posts, media, members. The exporter is being finished.",
               "/contact?topic=channel-vault", "Join waitlist"),
     ])
@@ -132,12 +132,12 @@ def store_page() -> str:
                         "priceCurrency": "USD", "url": h}}
             for t, p, n, h in [
                 ("Free scan", "$0", "MCP server scan", "https://attest.rta.lat/scan?ref=store"),
-                ("Founding audit", "$19", "Agent spend audit — founding price for the first 10 teams (normally $199)", "https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit-founding"),
-                ("KARTA receipt", "$19", "Agent spend receipt", "https://nidhipati.ailegal.legal/pay/card?product=karta-report"),
-                ("Drift mandate", "$79", "Spend limits and kill switch", "https://nidhipati.ailegal.legal/pay/card?product=drift-kill-switch"),
-                ("Site Guard", "$49", "Uptime, SSL and domain", "https://nidhipati.ailegal.legal/pay/card?product=site-guard-year"),
-                ("Doc Answer Box", "$49", "RAG for a folder", "https://nidhipati.ailegal.legal/pay/card?product=doc-answer-box"),
-                ("Sheet Doctor", "$19", "Excel and CSV cleanup", "https://nidhipati.ailegal.legal/pay/card?product=sheet-doctor"),
+                ("Founding audit", "$19", "Agent spend audit — founding price for the first 10 teams (normally $199)", "https://nidhipati.ailegal.legal/buy?product=agent-spend-audit-founding"),
+                ("KARTA receipt", "$19", "Agent spend receipt", "https://nidhipati.ailegal.legal/buy?product=karta-report"),
+                ("Drift mandate", "$79", "Spend limits and kill switch", "https://nidhipati.ailegal.legal/buy?product=drift-kill-switch"),
+                ("Site Guard", "$49", "Uptime, SSL and domain", "https://nidhipati.ailegal.legal/buy?product=site-guard-year"),
+                ("Doc Answer Box", "$49", "RAG for a folder", "https://nidhipati.ailegal.legal/buy?product=doc-answer-box"),
+                ("Sheet Doctor", "$19", "Excel and CSV cleanup", "https://nidhipati.ailegal.legal/buy?product=sheet-doctor"),
             ]
         ],
     }

@@ -27,7 +27,8 @@ sys.path.insert(0, str(ROOT))
 
 from attest import alerts  # noqa: E402
 
-CASHIER = "https://nidhipati.ailegal.legal/pay/card?product="
+# 02.12.2026: /pay/card на домене перенаправляет в чужой лендинг (Cloudflare), /buy отдаёт страницу.
+CASHIER = "https://nidhipati.ailegal.legal/buy?product="
 STATE = ROOT / "data" / "products_watchdog.json"
 
 #: slug в кассе → что ещё проверять кроме страницы оплаты.

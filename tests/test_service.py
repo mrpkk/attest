@@ -1479,7 +1479,7 @@ def test_sample_audit_is_six_pages_and_labeled_synthetic(server):
     assert "Synthetic sample" in html
     assert "not a client" in html
     assert "$199" in html
-    assert "pay/card?product=agent-spend-audit" in html
+    assert "buy?product=agent-spend-audit" in html
     with urllib.request.urlopen(f"{server}/sitemap.xml", timeout=10) as r:
         sitemap = r.read().decode("utf-8")
     assert "/sample-audit" in sitemap

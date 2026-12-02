@@ -25,7 +25,7 @@ def tools_page() -> str:
     for title, price, product, desc, why in CARDS:
         wait = product == "channel-vault-export"
         href = ("/contact?topic=waitlist"
-                if wait else f"https://nidhipati.ailegal.legal/pay/card?product={escape(product)}")
+                if wait else f"https://nidhipati.ailegal.legal/buy?product={escape(product)}")
         cta = "Оставить почту" if wait else "Оплатить картой"
         cards.append(f"""<div class="c">
 <h2>{escape(title)}</h2>

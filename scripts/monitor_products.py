@@ -22,11 +22,11 @@ sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]
 PRODUCTS = (
     ("attest /scan", "{attest}/scan"),
     ("attest /store", "{attest}/store"),
-    ("Site Guard", "{nip}/pay/card?product=site-guard-year"),
-    ("Sheet Doctor", "{nip}/pay/card?product=sheet-doctor"),
-    ("Doc Answer Box", "{nip}/pay/card?product=doc-answer-box"),
-    ("Founding audit", "{nip}/pay/card?product=agent-spend-audit-founding"),
-    ("Channel Vault", "{nip}/pay/card?product=channel-vault-export"),
+    ("Site Guard", "{nip}/buy?product=site-guard-year"),
+    ("Sheet Doctor", "{nip}/buy?product=sheet-doctor"),
+    ("Doc Answer Box", "{nip}/buy?product=doc-answer-box"),
+    ("Founding audit", "{nip}/buy?product=agent-spend-audit-founding"),
+    ("Channel Vault", "{nip}/buy?product=channel-vault-export"),
 )
 
 

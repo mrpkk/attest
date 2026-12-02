@@ -461,7 +461,7 @@ five working days, a written report where every finding is tied to a row and a r
 nothing found — no fee.</p>
 <p><a id="audit-cta" class="btn" href="/plans#audit"
  onclick="try{navigator.sendBeacon('/api/audit-intent')}catch(e){}">See the $199 audit</a>
- <a class="btn" href="https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit"
+ <a class="btn" href="https://nidhipati.ailegal.legal/buy?product=agent-spend-audit"
  onclick="try{navigator.sendBeacon('/api/audit-intent')}catch(e){}">Pay by card — $199</a></p>
 </div>
 
@@ -654,7 +654,7 @@ SAMPLE_AUDIT_BODY = """
  <div class="kicker">Page 6 · order</div>
  <h2>One month of logs. Five working days. $199.</h2>
  <p>Send a CSV export, one line about the agents and the policy you expected. You get a written PDF, a JSON file with the same findings, and a signed verdict you can check offline. If the file shows nothing, there is no fee.</p>
- <p><a class="btn" href="https://nidhipati.ailegal.legal/pay/card?product=agent-spend-audit">Pay by card — $199</a>
+ <p><a class="btn" href="https://nidhipati.ailegal.legal/buy?product=agent-spend-audit">Pay by card — $199</a>
  <a class="btn" href="/free-scan">First, run the free scan</a>
  <a class="btn" href="/plans">Prices and scope</a></p>
  <p class="note">This sample is synthetic: it exists to show the report, not to claim a client result. The audit is not KYC, not a statutory audit and not a guarantee of recovery.</p>

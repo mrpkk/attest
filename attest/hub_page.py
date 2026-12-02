@@ -3,15 +3,15 @@
 
 def hub_page() -> str:
     tools = [
-        ("Site Guard", "$49/год", "https://nidhipati.ailegal.legal/pay/card?product=site-guard-year&ref=hub",
+        ("Site Guard", "$49/год", "https://nidhipati.ailegal.legal/buy?product=site-guard-year&ref=hub",
          "Uptime, SSL и домен. Алерт в Telegram."),
         # 29.11.2026: продукт не собран, а хаб вёл прямо в кассу — касса отвечает 409.
         # Витрина не должна обещать покупку несобранного: только почта в лист ожидания.
         ("Channel Vault", "скоро", "/contact?topic=waitlist",
          "Бэкап Telegram-канала в ZIP. Экспорт доделывается — оставьте почту."),
-        ("Doc Answer Box", "$49", "https://nidhipati.ailegal.legal/pay/card?product=doc-answer-box",
+        ("Doc Answer Box", "$49", "https://nidhipati.ailegal.legal/buy?product=doc-answer-box",
          "Вопросы по своим документам с цитатами."),
-        ("Sheet Doctor", "$19", "https://nidhipati.ailegal.legal/pay/card?product=sheet-doctor",
+        ("Sheet Doctor", "$19", "https://nidhipati.ailegal.legal/buy?product=sheet-doctor",
          "Чистка Excel/CSV и отчёт."),
     ]
     products = [
