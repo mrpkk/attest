@@ -54,7 +54,7 @@ LIMITS = [
     ("Free checks", "5 per day per client, no signup"),
     ("Per call, paid", "$0.005 USDC over x402 (Base)"),
     ("30 days", "99 USDC (India: 49 USDC)"),
-    ("Request body", "256 KB maximum for /verify"),
+    ("Request body", "512 KB maximum for /verify"),
     ("Rate", "burst-limited per IP; 429 with Retry-After"),
 ]
 
