@@ -7,8 +7,12 @@ missing, and where a description tries to instruct the agent.
 Free scan of an agent's spend log: **<https://attest.rta.lat/free-scan?ref=readme>** — what is checked,
 the limits and what the scan does *not* do: **<https://attest.rta.lat/docs/scan>**.
 
-Benchmark, 120 public MCP servers tried, 69 answered: **94% declare no receipt and 97% no stop switch**.
-Numbers, method and limits: **<https://attest.rta.lat/benchmark?ref=readme>** — names withheld.
+Benchmark, 240 public MCP servers tried, 144 answered: **93% declare no receipt and 95% no stop switch**.
+Numbers, method and limits: **<https://attest.rta.lat/benchmark?ref=readme>** — names withheld, raw data CC0.
+
+**AI Agent Risk Audit, $499** — twelve checks on one agent: what can spend, what can change state, caps,
+stop path, receipts, mandate, logs. A written report in five working days, signed so it can be verified
+offline: **<https://attest.rta.lat/agent-audit?ref=readme>** (a full seven-page sample is on the page).
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/mrpkk-attest-70kdum?v=33841343e7786aeebf405effce42c591)](https://m8ven.ai/mcp/mrpkk-attest-70kdum?s=readme)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/mrpkk/attest)
