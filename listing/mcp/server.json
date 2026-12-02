@@ -13,5 +13,6 @@
       "type": "streamable-http",
       "url": "https://attest.rta.lat/mcp"
     }
-  ]
+  ],
+  "websiteUrl": "https://attest.rta.lat/scan?ref=mcp-registry"
 }
