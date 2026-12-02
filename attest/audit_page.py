@@ -59,8 +59,9 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
     <li>One round of written questions after delivery.</li>
   </ul>
   <p class="note">Not ready to commit? <a href="/agent-audit/sample.pdf">Read a real report first</a> —
-  the two-page version of the same twelve checks on a public MCP endpoint, names withheld. The paid
-  audit adds per-tool evidence, the deployment review and the fix order.
+  the same twelve checks on a public MCP endpoint, names withheld: seven pages, with the tool inventory
+  and the declared price of every spending tool. The paid audit adds the deployment review,
+  the period of logs and one round of questions.
   <a href="/agent-audit/sample.pdf.sig.json">The sample is signed</a> — check it against the
   <a href="/.well-known/attest-report-key.json">public key</a>; the same signature ships with every paid report.</p>
 
@@ -96,8 +97,8 @@ def _benchmark_line() -> str:
         return ""
     if not s.get("reachable"):
         return ""
-    return (f'<p class="note">Across {s["attempted"]} public MCP servers we scanned, '
-            f'{s["pct_no_receipt"]} declare no receipt and {s["pct_no_kill"]} no stop switch. '
+    return (f'<p class="note">Of {s["attempted"]} public MCP servers we tried, {s["reachable"]} answered — '
+            f'and {s["pct_no_receipt"]} of those declare no receipt, {s["pct_no_kill"]} no stop switch. '
             f'<a href="/benchmark">See the benchmark</a> — names withheld, method published.</p>')
 
 
