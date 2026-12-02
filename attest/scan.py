@@ -27,7 +27,9 @@ MONEY_WORDS = ("pay", "payment", "transfer", "send", "buy", "purchase", "swap",
                "bridge", "withdraw", "deposit", "spend", "charge", "invoice", "refund",
                # 02.12.2026: afg_fund не считался тратой — деньги пополняют, но слова не было.
                "fund", "topup", "payout", "cashout", "settle", "tip", "credit",
-               "redeem", "subscription", "donate")
+               "redeem", "donate")
+# «subscription» убран 02.12.2026: manage_alert_subscription — это подписка на оповещения,
+# а не платёж; слово перетягивало инструмент из write в money.
 WRITE_WORDS = ("write", "update", "create", "delete", "drop", "remove", "execute",
                "run", "shell", "eval", "deploy", "admin", "set_", "put_", "post_")
 CONTROL_WORDS = ("budget", "limit", "cap", "quota", "kill", "stop", "pause",
