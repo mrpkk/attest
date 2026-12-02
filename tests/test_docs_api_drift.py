@@ -42,6 +42,7 @@ NOT_API_DOCS = {
     "/feedback", "/feedback.js", "/favicon.ico", "/og.png", "/robots.txt", "/sitemap.xml",
     "/eu-ai-act-evidence/sample.pdf",
     "/agent-audit", "/agent-audit/sample.pdf",  # страница услуги и пример отчёта, не API
+    "/benchmark",  # публичный замер, страница для людей
     "/agent-audit/sample.pdf.sig.json",  # подпись образца
     # заказы конкретных продуктов: описаны на своих страницах
     "/api/audit-intent", "/api/eu-ai-act/order", "/api/mcp-security/order",

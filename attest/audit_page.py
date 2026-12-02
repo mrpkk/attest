@@ -39,6 +39,7 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
   This audit tells you what your agent can do before it does it.</p>
 
   <div class="price"><span class="n">$499</span><span class="p">one agent · one report · one round of questions</span></div>
+  {_benchmark_line()}
 
   <div class="grid">
     <div class="card"><b>Budget</b>Can the agent spend money, and what caps it per call and per day?</div>
@@ -84,5 +85,22 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
 </html>"""
 
 
+def _benchmark_line() -> str:
+    """Строка с живым замером: цифры берём из data/benchmark.json, а не пишем руками."""
+    import json
+    from pathlib import Path
+    path = Path(__file__).resolve().parent.parent / "data" / "benchmark.json"
+    try:
+        s = json.loads(path.read_text(encoding="utf-8"))["summary"]
+    except Exception:  # noqa: BLE001 — нет данных, страница живёт без строки
+        return ""
+    if not s.get("reachable"):
+        return ""
+    return (f'<p class="note">Across {s["attempted"]} public MCP servers we scanned, '
+            f'{s["pct_no_receipt"]} declare no receipt and {s["pct_no_kill"]} no stop switch. '
+            f'<a href="/benchmark">See the benchmark</a> — names withheld, method published.</p>')
+
+
 def audit_page() -> str:
-    return AUDIT_HTML
+    # Шаблон — обычная строка (CSS с фигурными скобками), поэтому подстановка после сборки.
+    return AUDIT_HTML.replace("{_benchmark_line()}", _benchmark_line())

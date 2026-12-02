@@ -1465,7 +1465,7 @@ def _sitemap() -> str:
     urls = "".join(
         f"<url><loc>{base}{page}</loc><lastmod>{lastmod}</lastmod></url>"
         for page in ("", "/hi", "/demo", "/plans", "/article", "/catalogs",
-                     "/agent-audit",
+                     "/agent-audit", "/benchmark",
                      "/start", "/privacy", "/deny-evidence",
                      "/eu-ai-act-evidence", "/mcp-security-pass",
                      "/eu-ai-act", "/mcp-security", "/trust-desk", "/proof-of-place",
@@ -1979,6 +1979,9 @@ class AttestHandler(BaseHTTPRequestHandler):
                 self._send(200, png.read_bytes(), "image/png")
             else:
                 self._send_json(404, {"error": "og.png not found"})
+        elif path == "/benchmark":
+            from attest.benchmark_page import benchmark_page  # noqa: PLC0415
+            self._send(200, benchmark_page().encode("utf-8"), "text/html; charset=utf-8")
         elif path == "/agent-audit/sample.pdf":
 
             # Пример настоящего отчёта (2 страницы, имена скрыты). Без него страница
