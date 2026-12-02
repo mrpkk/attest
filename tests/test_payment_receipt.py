@@ -253,3 +253,40 @@ class TestHttp:
             html = response.read().decode()
         assert response.status == 200
         assert "Verify a crypto payment receipt" in html
+
+
+class TestReceiptReuse:
+    """Один перевод — одна квитанция (03.12.2026).
+
+    Проверка цепи подтверждала перевод, но не мешала выдать по нему вторую квитанцию с другим `subject`.
+    Журнал квитанций: тот же предмет → тот же ответ, другой предмет → отказ 409.
+    """
+
+    def test_same_subject_is_idempotent(self, rpc, key, tmp_path, monkeypatch):
+        monkeypatch.setenv(payment_receipt.LEDGER_ENV, str(tmp_path / "ledger.json"))
+        path, _ = key
+        first = payment_receipt.issue(tx_hash=TX, chain="base", subject="scan:doc-1",
+                                      issuer="attest.example", key_path=path)
+        second = payment_receipt.issue(tx_hash=TX, chain="base", subject="scan:doc-1",
+                                       issuer="attest.example", key_path=path)
+        assert first == second
+
+    def test_other_subject_is_refused(self, rpc, key, tmp_path, monkeypatch):
+        monkeypatch.setenv(payment_receipt.LEDGER_ENV, str(tmp_path / "ledger.json"))
+        path, _ = key
+        payment_receipt.issue(tx_hash=TX, chain="base", subject="scan:doc-1",
+                              issuer="attest.example", key_path=path)
+        with pytest.raises(payment_receipt.ReceiptRejected) as exc:
+            payment_receipt.issue(tx_hash=TX, chain="base", subject="scan:doc-2",
+                                  issuer="attest.example", key_path=path)
+        assert exc.value.status == 409
+        assert "another subject" in str(exc.value)
+
+    def test_separate_transfers_stay_separate(self, rpc, key, tmp_path, monkeypatch):
+        monkeypatch.setenv(payment_receipt.LEDGER_ENV, str(tmp_path / "ledger.json"))
+        path, _ = key
+        a = payment_receipt.issue(tx_hash=TX, chain="base", subject="scan:a",
+                                  issuer="attest.example", key_path=path)
+        b = payment_receipt.issue(tx_hash="0x" + "cd" * 32, chain="base", subject="scan:b",
+                                  issuer="attest.example", key_path=path)
+        assert a["tx_hash"] != b["tx_hash"] and a["subject"] != b["subject"]

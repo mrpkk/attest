@@ -27,8 +27,11 @@
 from __future__ import annotations
 
 import base64
+import json
+import os
 import binascii
 import hashlib
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -169,10 +172,59 @@ def issue(*, tx_hash: str, chain: str, subject: str, issuer: str,
         "subject": text,
         "issuer": issuer,
     }
+    # 03.12.2026: один перевод не должен превращаться в несколько квитанций под разные «subject».
+    # Проверка цепи этого не ловила: каждый вызов «видел» тот же перевод и подписывал новую квитанцию.
+    reused = _ledger_lookup(network, receipt["tx_hash"], text)
+    if reused is not None:
+        return reused
+
     signature = signing.sign(canonical_body(receipt), key_path)
     receipt["public_key"] = signature.public_key
     receipt["signature"] = signature.signature
+    _ledger_remember(network, receipt["tx_hash"], text, receipt)
     return receipt
+
+
+#: Журнал выданных квитанций: `chain:tx_hash` → subject и сама квитанция. Файл можно переопределить
+#: переменной `ATTEST_RECEIPT_LEDGER` (тесты и встраивание).
+LEDGER_ENV = "ATTEST_RECEIPT_LEDGER"
+DEFAULT_LEDGER = Path(__file__).resolve().parents[1] / "data" / "receipt_ledger.json"
+
+
+def _ledger_path() -> Path:
+    return Path(os.getenv(LEDGER_ENV) or DEFAULT_LEDGER)
+
+
+def _ledger_read() -> dict:
+    try:
+        return json.loads(_ledger_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _ledger_write(data: dict) -> None:
+    path = _ledger_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=0), encoding="utf-8")
+    tmp.replace(path)  # атомарная замена: половина журнала хуже, чем никакого
+
+
+def _ledger_lookup(chain: str, tx_hash: str, subject: str) -> dict | None:
+    """Та же оплата и тот же предмет → та же квитанция; другой предмет → отказ."""
+    entry = _ledger_read().get(f"{chain}:{tx_hash}")
+    if not entry:
+        return None
+    if entry.get("subject") != subject:
+        raise ReceiptRejected(
+            409, f"tx_hash is already used for another subject: {entry.get('subject')!r}")
+    return entry.get("receipt")
+
+
+def _ledger_remember(chain: str, tx_hash: str, subject: str, receipt: dict) -> None:
+    data = _ledger_read()
+    data[f"{chain}:{tx_hash}"] = {"subject": subject, "receipt": receipt}
+    _ledger_write(data)
 
 
 def _shape(receipt: Any) -> list[str]:

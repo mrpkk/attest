@@ -85,3 +85,16 @@ def _isolate_alert_state(tmp_path, monkeypatch):
 
     monkeypatch.setattr(alerts_mod, "UNDELIVERED", tmp_path / "undelivered.jsonl")
     monkeypatch.setattr(alerts_mod, "ALERT_STATE", tmp_path / "alerts.json")
+
+
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _isolate_receipt_ledger(tmp_path_factory, monkeypatch):
+    """03.12.2026: журнал квитанций пишется на диск, поэтому тесты делят его с реальным.
+
+    Без изоляции второй тест с тем же tx_hash получал 409 — падало 18 тестов из-за общего состояния.
+    """
+    monkeypatch.setenv("ATTEST_RECEIPT_LEDGER",
+                       str(tmp_path_factory.mktemp("receipt-ledger") / "ledger.json"))
