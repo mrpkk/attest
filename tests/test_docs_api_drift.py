@@ -51,6 +51,7 @@ NOT_API_DOCS = {
     "/.well-known/mcp/server-card.json", "/.well-known/oauth-authorization-server",
     "/.well-known/oauth-authorization-server/mcp", "/.well-known/oauth-protected-resource",
     "/.well-known/oauth-protected-resource/mcp", "/.well-known/x402", "/.well-known/x402.json",
+    "/.well-known/attest-report-key.json",  # публичный ключ для проверки подписи отчёта
 }
 
 

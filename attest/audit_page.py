@@ -53,7 +53,8 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
   <ul>
     <li>A 6–10 page report: findings with severity, evidence (tool names, config lines), and a fix order.</li>
     <li>A one-page summary for the board or the investment committee.</li>
-    <li>Signed, verifiable report hash — anyone can check it was not edited after the fact.</li>
+    <li>Signed, verifiable report hash — anyone can check it was not edited after the fact
+    (<a href="/.well-known/attest-report-key.json">public key</a>, no access to us needed).</li>
     <li>One round of written questions after delivery.</li>
   </ul>
   <p class="note">Not ready to commit? <a href="/agent-audit/sample.pdf">Read a real report first</a> —

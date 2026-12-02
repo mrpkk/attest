@@ -2026,6 +2026,18 @@ class AttestHandler(BaseHTTPRequestHandler):
                 services=self._catalog_services(),
                 version=__version__,
             ))
+        elif path == "/.well-known/attest-report-key.json":
+
+            # 02.12.2026: обещание «signed, verifiable report hash» на /agent-audit
+            # выполнимо только если ключ для сверки лежит публично и не меняется.
+            from attest import signing  # noqa: PLC0415
+            self._send_json(200, {
+                "algorithm": "ed25519",
+                "key": signing.public_key_b64(),
+                "fingerprint": signing.key_fingerprint(),
+                "usage": "sign sha256 of an audit report; verify with the same public key",
+                "verify": "python3 -m attest.sign_report --verify report.pdf report.sig.json",
+            })
         elif path == "/log/head":
             log, key = self._transparency()
             head = log.head(key)
