@@ -427,6 +427,10 @@ try{const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'appl
 const d=await r.json();if(!r.ok){o.innerHTML='<p class="err">'+(d.error||'scan failed')+'</p>';return;}
 o.innerHTML='<div class="score">Tools: '+d.tools+', annotated: '+d.annotated+', risk score: '+d.score+'/100 — '+d.verdict+'</div>'+
 d.findings.map(x=>'<div class="f '+x.severity+'"><div class="t">'+x.title+'</div><div class="d">'+x.detail+'</div></div>').join('');
+fetch('/benchmark.json').then(r=>r.json()).then(b=>{const m=b.summary.score_median,n=b.summary.reachable,o50=b.summary.pct_over_50;
+if(typeof m==='number'&&n>0){const el=document.createElement('div');el.className='f low';
+el.innerHTML='<div class="d">Across '+n+' public MCP servers we scanned, the median risk score is '+m+'/100 and '+o50+' score 50 or more. '+(d.score>m?'Yours sits above the median.':'Yours is at or below the median.')+'</div>';
+o.appendChild(el);}}).catch(()=>{});
 if(d.findings.length)cta.hidden=false;}catch(err){o.innerHTML='<p class="err">network error</p>';}
 finally{b.disabled=false;b.textContent='Scan';}});
 </script></main></body></html>"""
