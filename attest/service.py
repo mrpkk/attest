@@ -3870,6 +3870,11 @@ document.getElementById('go').onclick = async () => {{
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        # 02.12.2026: на страницах есть кнопки оплаты — без HSTS и frame-options
+        # их можно подставить в чужой iframe, а соединение — понизить до HTTP.
+        self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         for name, value in (extra_headers or {}).items():
             self.send_header(name, value)
         self.end_headers()
