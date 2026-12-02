@@ -597,3 +597,21 @@ def test_health_exposes_undelivered_count():
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+class TestDeliveryCli:
+    """`--test` обязан возвращать код по факту доставки, а не «запустилось — значит ок».
+
+    03.12.2026: тестовый алерт уходит в Telegram (webhook не настроен) и доставлен; проверяем оба исхода CLI,
+    иначе cron/таймер посчитает провал успехом.
+    """
+
+    def test_test_flag_returns_zero_when_delivered(self, monkeypatch, capsys):
+        monkeypatch.setattr(alerts, "post", lambda text, **kw: (True, ""))
+        assert alerts._main(["--test"]) == 0
+        assert '"delivered": true' in capsys.readouterr().out
+
+    def test_test_flag_returns_one_when_not_delivered(self, monkeypatch, capsys):
+        monkeypatch.setattr(alerts, "post", lambda text, **kw: (False, "no_channel"))
+        assert alerts._main(["--test"]) == 1
+        assert "no_channel" in capsys.readouterr().out
