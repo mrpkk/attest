@@ -39,6 +39,15 @@ def benchmark_page() -> str:
     ]
     table = "\n".join(f"<tr><td>{html.escape(a)}</td><td><b>{html.escape(b)}</b></td></tr>"
                       for a, b in rows)
+    bars = "".join(
+        f'<div class="bar"><span class="lbl">{html.escape(label)}</span>'
+        f'<span class="track"><span class="fill" style="width:{val}%"></span></span>'
+        f'<span class="num">{val}%</span></div>'
+        for label, val in (("move money", int(s["pct_money"].rstrip("%") or 0)),
+                           ("change state", int(s["pct_write"].rstrip("%") or 0)),
+                           ("no receipt", int(s["pct_no_receipt"].rstrip("%") or 0)),
+                           ("no stop switch", int(s["pct_no_kill"].rstrip("%") or 0)),
+                           ("no budget word", int(s["pct_no_budget"].rstrip("%") or 0))))
     examples = [x for x in d["servers"] if x["money"] > 0][:3]
     ex_html = "".join(
         f"<li>A server with {x['tools']} tools, {x['money']} of them moving money, "
@@ -56,15 +65,22 @@ h1{{font-size:30px;line-height:1.25;margin:0 0 10px}}
 p.sub{{color:#9aa4b2;margin:0 0 26px}}
 table{{border-collapse:collapse;width:100%;margin:18px 0}}
 td{{border-bottom:1px solid #26303d;padding:8px 4px}}
+.bar{{display:flex;align-items:center;gap:10px;margin:6px 0}}
+.bar .lbl{{width:150px;color:#9aa4b2;font-size:14px}}
+.bar .track{{flex:1;background:#161b22;border-radius:6px;height:14px;overflow:hidden}}
+.bar .fill{{display:block;height:100%;background:#d4a24e}}
+.bar .num{{width:44px;text-align:right;color:#d4a24e;font-weight:600}}
 b{{color:#d4a24e}}
 a.cta{{display:inline-block;background:#d4a24e;color:#0d1117;font-weight:600;padding:11px 18px;border-radius:8px;text-decoration:none;margin:10px 8px 0 0}}
 small{{color:#6e7781}}
 </style></head>
 <body><main>
 <h1>What public MCP servers declare about money</h1>
-<p class="sub">Live <code>tools/list</code> on {s['attempted']} servers from the official MCP registry,
-checked against the same twelve controls we use in an audit. Names withheld on purpose — the point is the
+<p class="sub">We tried {s['attempted']} servers from the official MCP registry; {n} answered a live
+<code>tools/list</code>, and every percentage below is computed on those {n}. Same twelve controls
+we use in an audit. Names withheld on purpose — the point is the
 distribution, not one company.</p>
+{bars}
 <table>{table}</table>
 <h2>What the numbers mean</h2>
 <p>Every server above answered a real <code>tools/list</code>. A tool that moves money is a tool whose
