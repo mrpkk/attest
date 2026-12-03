@@ -146,6 +146,9 @@ def store_page() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://attest.rta.lat/store">
+<meta property="og:url" content="https://attest.rta.lat/store">
+<script>document.documentElement.classList.add("js")</script>
 <title>MCP server scan and agent spend receipts — attest</title>
 <meta name="description" content="Scan any MCP server in 30 seconds. See what your agent can spend, write or delete — and whether anything stops it. Free scan, $19 founding audit, USDC or card.">
 <meta property="og:title" content="Your agent moves money. Can you prove what it bought?">
@@ -252,12 +255,14 @@ h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.6px;margin:0 0 8px}
 details{border-bottom:1px solid var(--line);padding:12px 0}
 summary{cursor:pointer;font-weight:600}
 footer{margin:56px 0 40px;border-top:1px solid var(--line);padding-top:20px;color:var(--mut);font-size:14px}
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
-.reveal.in{opacity:1;transform:none}
+/* 03.12.2026: контент прятался всегда и появлялся только через IntersectionObserver — без JS
+   (корпоративные прокси, webview, отключённые скрипты) шаги 1-3 оставались невидимыми. */
+  html.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+html.js .reveal.in{opacity:1;transform:none}
 @media (max-width:820px){.hero-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .reveal{opacity:1;transform:none;transition:none}
+  html.js .reveal{opacity:1;transform:none;transition:none}
   .card{transition:none}
 }
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
