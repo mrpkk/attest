@@ -61,7 +61,7 @@ def benchmark_page() -> str:
 <link rel="canonical" href="https://attest.rta.lat/benchmark">
 <meta property="og:type" content="article">
 <meta property="og:title" content="What {s['attempted']} public MCP servers declare about money">
-<meta property="og:description" content="Scanned {s['attempted']}; {s['pct_no_receipt']}% declare no receipt, {s['pct_no_kill']}% no stop switch, {s['pct_no_budget']}% no budget. Names withheld, method published.">
+<meta property="og:description" content="Scanned {s['attempted']}; {s['pct_no_receipt']} declare no receipt, {s['pct_no_kill']} no stop switch, {s['pct_no_budget']} no budget. Names withheld, method published.">
 <meta property="og:url" content="https://attest.rta.lat/benchmark">
 <meta property="og:image" content="https://attest.rta.lat/og.png">
 <meta name="twitter:card" content="summary_large_image">
