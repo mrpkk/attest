@@ -124,7 +124,11 @@ def scan_article_page() -> str:
               '{"@type":"Question","name":"Does the scan read my data?","acceptedAnswer":{"@type":"Answer",'
               '"text":"No. It asks the server what tools it exposes, does not call the tools, does not pass your prompts and does not store responses."}},'
               '{"@type":"Question","name":"What can the scan not prove?","acceptedAnswer":{"@type":"Answer",'
-              '"text":"It cannot prove the tool behaves as described or that the server is honest. It shows what a client sees before connecting; behaviour needs logs from real calls."}}]}]}')
+              '"text":"It cannot prove the tool behaves as described or that the server is honest. It shows what a client sees before connecting; behaviour needs logs from real calls."}}]},'
+              '{"@type":"BreadcrumbList","itemListElement":['
+              '{"@type":"ListItem","position":1,"name":"attest","item":"https://attest.rta.lat/"},'
+              '{"@type":"ListItem","position":2,"name":"MCP server scan","item":"https://attest.rta.lat/scan"},'
+              '{"@type":"ListItem","position":3,"name":"How to read a scan result","item":"https://attest.rta.lat/mcp-scan-guide"}]}]}')
     return _shell("MCP server scan: what it shows and what it cannot — attest",
                   "An MCP server scan reads the public tools/list answer: which tools move money or change "
                   "state, missing annotations, hidden instructions — and what the scan cannot prove.",
