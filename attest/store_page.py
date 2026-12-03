@@ -152,6 +152,8 @@ def store_page() -> str:
 <meta property="og:description" content="Free MCP scan, $19 founding audit, limits and receipts. USDC or card.">
 <meta property="og:image" content="https://attest.rta.lat/og.png">
 <meta property="og:site_name" content="attest">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://attest.rta.lat/store">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Your agent moves money. Can you prove what it bought?">
 <meta name="twitter:description" content="Free MCP scan, $19 founding audit, limits and receipts. USDC or card.">
