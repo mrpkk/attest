@@ -25,10 +25,12 @@ def test_content_is_visible_without_javascript():
     assert 'classList.add("js")' in page, "класс js должен ставиться до отрисовки, в head"
 
 
-def test_canonical_and_og_url_point_to_one_page():
+def test_exactly_one_canonical_and_one_og_url():
+    """03.12.2026: я дописал canonical «на всякий случай», не проверив, что он уже есть, — стало два."""
     page = store_page()
+    assert page.count('rel="canonical"') == 1
+    assert page.count('property="og:url"') == 1
     assert '<link rel="canonical" href="https://attest.rta.lat/store">' in page
-    assert '<meta property="og:url" content="https://attest.rta.lat/store">' in page
 
 
 def test_store_served_200_html():

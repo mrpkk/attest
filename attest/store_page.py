@@ -146,8 +146,6 @@ def store_page() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="canonical" href="https://attest.rta.lat/store">
-<meta property="og:url" content="https://attest.rta.lat/store">
 <script>document.documentElement.classList.add("js")</script>
 <title>MCP server scan and agent spend receipts — attest</title>
 <meta name="description" content="Scan any MCP server in 30 seconds. See what your agent can spend, write or delete — and whether anything stops it. Free scan, $19 founding audit, USDC or card.">
