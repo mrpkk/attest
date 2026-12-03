@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 import os
 import subprocess
 import sys
@@ -263,13 +264,46 @@ def run_once(state_path: Path = STATE, send=None) -> dict:
     return {"status": status, **res, "alert": alert}
 
 
+HISTORY = Path(os.environ.get("ATTEST_PRODUCTS_HISTORY",
+                              Path(__file__).resolve().parents[1] / "data" / "products_checks.jsonl"))
+
+
+def append_history(res: dict, duration_ms: int, path: Path | None = None) -> None:
+    """Одна строка на прогон: когда, сколько заняло, что сломано. Журнал растёт медленно (раз в 15 минут)."""
+    target = path or HISTORY
+    row = {"ts": int(time.time()), "duration_ms": int(duration_ms),
+           "ok": bool(res.get("ok")), "broken": list(res.get("broken") or [])}
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
+def summarize_history(rows: list[dict]) -> dict:
+    """Доля прогонов без поломок и самый частый виновник — по журналу, а не по ощущению."""
+    if not rows:
+        return {"runs": 0, "ok_share": None, "top_broken": None}
+    ok = sum(1 for r in rows if r.get("ok"))
+    counts: dict[str, int] = {}
+    for r in rows:
+        for slug in r.get("broken") or []:
+            counts[str(slug)] = counts.get(str(slug), 0) + 1
+    top = max(counts.items(), key=lambda kv: kv[1]) if counts else None
+    return {"runs": len(rows), "ok_share": round(ok / len(rows), 3), "top_broken": top}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--cashier", action="store_true", help="быстрая проверка кассы и туннеля")
     a = ap.parse_args()
+    started = time.perf_counter()
     res = run_once()
+    # 03.12.2026: результат каждого прогона пишется в журнал — иначе «продукт был жив» проверяется памятью.
+    append_history(res, int((time.perf_counter() - started) * 1000))
     if a.cashier:
         res = cashier_once()
         print(f"касса: {res['status']} · публично {res['public']} · локально {res['local']}")
