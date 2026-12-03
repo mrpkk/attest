@@ -1667,7 +1667,8 @@ class AttestHandler(BaseHTTPRequestHandler):
         # возвращают управление и до этой точки дело не доходит.
         # 28.11.2026: /scan и /store не считались вовсе — верх воронки по самому продукту
         # оставался невидимым, а 11к «direct» приходили с главной.
-        if path in ("/", "/demo", "/pricing", "/article", "/free-scan", "/scan", "/store", "/docs/scan"):
+        if path in ("/", "/demo", "/pricing", "/article", "/free-scan", "/scan", "/store", "/docs/scan",
+                    "/agent-audit", "/benchmark", "/sample-audit", "/plans", "/docs/api"):
             METRICS.view(channel_of(self.path, self.headers.get("Referer")),
                          agent=self.headers.get("User-Agent"), page=path)
             METRICS.save()

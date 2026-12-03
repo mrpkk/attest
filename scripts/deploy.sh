@@ -4,6 +4,10 @@
 # продолжал работать, а "active" показывал успех. Проверяем коммит в /health.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+if [ -n "$(git status --porcelain)" ]; then
+  echo "дерево грязное: закоммить правки — иначе /health покажет старый HEAD при новом коде" >&2
+  exit 2
+fi
 WANT=$(git rev-parse --short HEAD)
 check() {
   curl -s -m 3 http://127.0.0.1:8185/health \
