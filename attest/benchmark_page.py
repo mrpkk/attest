@@ -58,6 +58,13 @@ def benchmark_page() -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What public MCP servers declare about money — attest benchmark</title>
 <meta name="description" content="We scanned {s['attempted']} public MCP servers from the official registry: how many move money, change state, and declare a cap, a stop switch or a receipt.">
+<link rel="canonical" href="https://attest.rta.lat/benchmark">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What {s['attempted']} public MCP servers declare about money">
+<meta property="og:description" content="Scanned {s['attempted']}; {s['pct_no_receipt']}% declare no receipt, {s['pct_no_kill']}% no stop switch, {s['pct_no_budget']}% no budget. Names withheld, method published.">
+<meta property="og:url" content="https://attest.rta.lat/benchmark">
+<meta property="og:image" content="https://attest.rta.lat/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 body{{margin:0;background:#0d1117;color:#e6edf3;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}}
 main{{max-width:820px;margin:0 auto;padding:44px 20px}}
