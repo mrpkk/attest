@@ -761,6 +761,9 @@ what was read, what was found, what is unknown, and what would make the answer b
 консультация. Ключи и персональные данные перед отправкой удалите.</p>
 </div>
 
+<p><b>Try it now:</b> <a href="/scan?ref=docs-scan">open the free scan</a> — five checks a day, no account.
+This page is the reference; the scan is the tool.</p>
+
 <h2>How to send it</h2>
 <p><a class="btn" href="/free-scan?ref=docs-scan">Open the free scan form</a>
  <a class="btn" href="/sample-audit?ref=docs-scan">See a six-page synthetic audit sample</a>

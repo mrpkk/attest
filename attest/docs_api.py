@@ -203,6 +203,8 @@ call or the free 100-check pack (<code>/start</code>). Money is never taken with
 <table><tr><th>Status</th><th>What it means</th></tr>{error_rows}</table>
 <p class="s">A <code>402</code> is not a dead end: the body names three ways forward, and one of them is free.</p>
 
+<p><b>Just need one scan?</b> <a href="/scan?ref=docs-api">use the free scan page</a> — no JSON, no key.</p>
+
 <h2>Copy-paste examples</h2>
 {curl_blocks}
 
