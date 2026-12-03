@@ -12,8 +12,10 @@ import os
 from pathlib import Path
 
 ENV = Path.home() / ".env"
-FIELDS = {"fio": ("NAME", "ФИО"), "inn": ("INN", "ИНН"), "city": ("CITY", "город"),
-          "contact": ("TG_CONTACT", "контакт")}
+# 03.12.2026: у ИП для модерации эквайринга нужен ещё ОГРНИП — без него анкета неполная, а страница
+# этого не замечала и могла выглядеть «готовой».
+FIELDS = {"fio": ("NAME", "ФИО"), "inn": ("INN", "ИНН"), "ogrnip": ("OGRNIP", "ОГРНИП"),
+          "city": ("CITY", "город"), "contact": ("TG_CONTACT", "контакт")}
 SITE = "https://attest.rta.lat"
 EMAIL = "maxim.pkk@gmail.com"
 
@@ -49,7 +51,9 @@ def page() -> str:
               ". Страница не индексируется и не годится для модерации эквайринга.</p>") if draft else ""
     noindex = '<meta name="robots" content="noindex">' if draft else ""
     exec_line = (f"Исполнитель: {html.escape(req['fio'] or '—')}, ИНН "
-                 f"{html.escape(req['inn'] or '—')}, статус: индивидуальный предприниматель, "
+                 f"{html.escape(req['inn'] or '—')}"
+                 + (f", ОГРНИП {html.escape(req['ogrnip'])}" if req.get('ogrnip') else "")
+                 + ", статус: индивидуальный предприниматель, "
                  f"адрес для корреспонденции: {html.escape(req['city'] or '—')}.")
     contact_line = (f"Сайт: {SITE} · E-mail: {EMAIL} · Связь: {html.escape(req['contact'] or '—')}.")
     return f"""<!doctype html>
