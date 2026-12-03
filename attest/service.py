@@ -2841,21 +2841,30 @@ document.getElementById('go').onclick = async () => {{
     # без содержимого инструментов и без токенов.
     _scan_hits: dict = {}
 
-    def _scan_allowed(self) -> bool:
+    #: Сколько сканов в час на адрес. Одна константа на код и на /docs/api: цифра в тексте не врёт.
+    SCAN_PER_HOUR = 10
+
+    def _scan_wait_seconds(self) -> int | None:
         ip = self.client_id()
         now = time.time()
         hits = [t for t in self.__class__._scan_hits.get(ip, []) if now - t < 3600]
-        if len(hits) >= 10:
+        if len(hits) >= self.SCAN_PER_HOUR:
             self.__class__._scan_hits[ip] = hits
-            return False
+            # 03.12.2026: /docs/api обещает `429 with Retry-After`, а клиенту не отдавалось ничего —
+            # он повторял сразу. Ждём, пока самая старая попытка выйдет из часового окна.
+            return max(1, int(3600 - (now - min(hits))))
         hits.append(now)
         self.__class__._scan_hits[ip] = hits
-        return True
+        return None
 
     def _handle_scan(self) -> None:
         """POST /api/scan {url, email?} → находки по MCP-серверу."""
-        if not self._scan_allowed():
-            self._send_json(429, {"error": "too many scans, try again in an hour"})
+        wait = self._scan_wait_seconds()
+        if wait is not None:
+            self._send_json(429, self._err_body(
+                "RATE_LIMITED", "too many scans from this address",
+                f"повторите через {wait} с: окно — {self.SCAN_PER_HOUR} сканов в час на адрес", retryable=True),
+                {"Retry-After": str(wait)})
             return
         payload = self._read_json()
         if payload is None:

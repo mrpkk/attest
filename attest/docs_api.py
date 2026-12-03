@@ -55,7 +55,7 @@ LIMITS = [
     ("Per call, paid", "$0.005 USDC over x402 (Base)"),
     ("30 days", "99 USDC (India: 49 USDC)"),
     ("Request body", "512 KB maximum for /verify"),
-    ("Rate", "burst-limited per IP; 429 with Retry-After"),
+    ("Rate", "__SCAN_PER_HOUR__ scans per hour per IP; 429 with `Retry-After` and `code: RATE_LIMITED`"),
 ]
 
 ERRORS = [
@@ -139,7 +139,7 @@ def limits_from_code() -> list[tuple[str, str]]:
     29.11.2026: занижённый лимит — не ложь клиенту, но и не правда: интегратор режет тело
     до 256 КБ без причины. Числа должны приходить из кода, как и на /docs/scan.
     """
-    from .service import DEFAULT_FREE_DAILY, MAX_BODY_BYTES
+    from .service import DEFAULT_FREE_DAILY, MAX_BODY_BYTES, AttestHandler
 
     kb = MAX_BODY_BYTES // 1024
     rows = [(k, v) for k, v in LIMITS]
@@ -149,6 +149,8 @@ def limits_from_code() -> list[tuple[str, str]]:
             value = f"{DEFAULT_FREE_DAILY} per day per client, no signup"
         elif key == "Request body":
             value = f"{kb} KB maximum for /verify"
+        elif key == "Rate":
+            value = value.replace("__SCAN_PER_HOUR__", str(AttestHandler.SCAN_PER_HOUR))
         fixed.append((key, value))
     return fixed
 
