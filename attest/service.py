@@ -1530,6 +1530,27 @@ def route_path(raw: str) -> str:
     return path.rstrip("/") or "/"
 
 
+def _build_commit() -> str:
+    """Короткий SHA кода, который реально запущен.
+
+    03.12.2026: `systemctl restart` упал с «Address already in use», старый процесс
+    остался жив, и проверка «active» показывала успех при старом коде. Теперь /health
+    называет коммит — по нему видно, применился ли деплой.
+    """
+    try:
+        import subprocess
+        from pathlib import Path as _P
+        out = subprocess.run(["git", "-C", str(_P(__file__).resolve().parent.parent),
+                              "rev-parse", "--short", "HEAD"],
+                             capture_output=True, text=True, timeout=5)
+        return out.stdout.strip() or "unknown"
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+BUILD_COMMIT = _build_commit()
+
+
 class AttestHandler(BaseHTTPRequestHandler):
     """Обработчик запросов. Состояние живёт в атрибутах класса — один сервер."""
 
@@ -1714,7 +1735,7 @@ class AttestHandler(BaseHTTPRequestHandler):
             from .alerts import status as alert_status
 
             st = alert_status()
-            self._send_json(200, {"status": "ok", "version": __version__,
+            self._send_json(200, {"status": "ok", "version": __version__, "commit": BUILD_COMMIT,
                                   "alerts": {"slack_webhook": st["webhook_configured"],
                                              "delivery_channel": st["delivery_channel"],
                                              "undelivered": st["undelivered"],

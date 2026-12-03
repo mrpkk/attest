@@ -119,6 +119,15 @@ class TestEndpoints:
         assert status == 200
         assert body["status"] == "ok"
 
+    def test_health_names_the_running_commit(self, server):
+        """03.12.2026: restart падал, работал старый код, а "active" врал об успехе.
+
+        Теперь /health называет коммит — deploy.sh сверяет его с HEAD.
+        """
+        status, _, body = get(f"{server}/health")
+        assert status == 200
+        assert body.get("commit") and len(str(body["commit"])) >= 7
+
     def test_landing_has_open_graph(self, server):
         """Превью ссылки: без OG карточка при шаринге пустая (20.10.2026)."""
         import urllib.request as u
