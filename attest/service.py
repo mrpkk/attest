@@ -3891,7 +3891,30 @@ document.getElementById('go').onclick = async () => {{
         # /catalogs?utm=… как отдельные адреса. Вставляем один канонический адрес из пути запроса
         # (без query), если страница не задала свой и не просит noindex.
         headers = {"Cache-Control": f"public, max-age={int(cache_seconds)}"} if cache_seconds > 0 else None
-        self._send(200, self._with_canonical(html).encode("utf-8"), "text/html; charset=utf-8", headers)
+        self._send(200, self._with_scan_link(self._with_canonical(html)).encode("utf-8"),
+                   "text/html; charset=utf-8", headers)
+
+    def _with_scan_link(self, html: str) -> str:
+        """Ссылка на бесплатный скан на каждой странице, где её нет.
+
+        03.12.2026: 20 из 31 страниц карты сайта (включая все пять SEO-страниц /mcp/*) не вели на /scan —
+        читатель статьи про MCP не мог попробовать продукт. ref=<путь> показывает, какая страница приносит
+        нажатия.
+        """
+        if 'href="/scan' in html:
+            return html
+        if 'name="robots"' in html and "noindex" in html:
+            return html  # черновики не индексируются и CTA им не нужен
+        ref = (self.path or "/").split("?", 1)[0].strip("/").replace("/", "-") or "home"
+        cta = (f'<p style="margin:32px 0 8px;font-size:15px">'
+               f'<a href="/scan?ref=cta-{ref}" style="font-weight:600">Scan your MCP server free →</a> '
+               f'<span style="color:#667">three findings in 30 seconds, no account</span></p>')
+        if "</body>" in html:
+            return html.replace("</body>", cta + "</body>", 1)
+        if "</html>" in html:
+            return html.replace("</html>", cta + "</html>", 1)
+        # 03.12.2026: /demo отдаётся фрагментом без </body> и </html> — дописываем в конец.
+        return html + cta
 
     def _with_canonical(self, html: str) -> str:
         """Один канонический адрес на HTML-страницу. Свой canonical не трогаем, noindex не трогаем."""
