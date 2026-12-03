@@ -1980,6 +1980,14 @@ class AttestHandler(BaseHTTPRequestHandler):
                 self._send(200, png.read_bytes(), "image/png")
             else:
                 self._send_json(404, {"error": "og.png not found"})
+        elif path == "/conformance/receipt-vectors.json":
+
+            # CC0-векторы приёмки: на них ссылаются письма и Calends. Держим 200, а не 404.
+            vec = Path(__file__).resolve().parent.parent / "conformance" / "receipt-vectors.json"
+            if vec.is_file():
+                self._send(200, vec.read_bytes(), "application/json; charset=utf-8")
+            else:
+                self._send_json(404, {"error": "vectors not found"})
         elif path == "/benchmark":
             from attest.benchmark_page import benchmark_page  # noqa: PLC0415
             # Через _send_html, чтобы получить один canonical: страница в карте сайта.
