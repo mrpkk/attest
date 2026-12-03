@@ -8,6 +8,12 @@ AUDIT_HTML = r"""<!DOCTYPE html>
 <title>AI Agent Risk Audit — 12 checks, 5 days, written report</title>
 <meta name="description" content="A fixed-scope audit of one AI agent: budget caps, kill switch, artifact verification, signed mandate, logs and spend. 12 checks, written report in 5 working days, $499.">
 <link rel="canonical" href="https://attest.rta.lat/agent-audit">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI Agent Risk Audit — 12 checks, 5 days, $499">
+<meta property="og:description" content="One agent, twelve checks, a signed written report in five working days. Budget, kill switch, artifacts, mandate, logs, blast radius.">
+<meta property="og:url" content="https://attest.rta.lat/agent-audit">
+<meta property="og:image" content="https://attest.rta.lat/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#0b0d12;--ink:#e8e6df;--mut:#9aa0ad;--gold:#d9b26a;--line:#232735;--card:#12151d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif}
