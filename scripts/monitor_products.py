@@ -26,8 +26,12 @@ PRODUCTS = (
     ("Sheet Doctor", "{nip}/buy?product=sheet-doctor"),
     ("Doc Answer Box", "{nip}/buy?product=doc-answer-box"),
     ("Founding audit", "{nip}/buy?product=agent-spend-audit-founding"),
-    ("Channel Vault", "{nip}/buy?product=channel-vault-export"),
+    ("Channel Vault (waitlist)", "{nip}/buy?product=channel-vault-export"),
 )
+
+#: 03.12.2026: Channel Vault снят с продажи (лист ожидания), но монитор требовал у него цену и форму
+#: оплаты — состояние залипло в `down: true`, и настоящие падения продуктов утонули бы в этом шуме.
+WAITLIST = {"Channel Vault (waitlist)"}
 
 
 #: Ожидаемая цена на странице оплаты. 26.11.2026: статус 200 ничего не говорит о содержимом —
@@ -37,13 +41,17 @@ EXPECTED_PRICE = {
     "Sheet Doctor": "19 USD",
     "Doc Answer Box": "49 USD",
     "Founding audit": "19 USD",
-    "Channel Vault": "19 USD",
 }
 
 
 def content_problems(name: str, body: str) -> list[str]:
     """Что не так с содержимым страницы оплаты (пустой список — всё в порядке)."""
     problems = []
+    if name in WAITLIST:
+        low = body.lower()
+        if "waitlist" not in low and "soon" not in low and "ожидан" not in low:
+            problems.append("нет пометки листа ожидания — страница обещает продажу")
+        return problems
     price = EXPECTED_PRICE.get(name)
     if price and price not in body:
         problems.append(f"нет цены {price}")
@@ -150,6 +158,22 @@ def notify(res: dict, state_path=None, now: float | None = None, repeat_after: f
     return out
 
 
+def stale_problem(state: dict, now: float | None = None, max_age_h: float = 6.0) -> str:
+    """Монитор, который не запускался, — это тишина вместо тревоги.
+
+    03.12.2026: состояние писалось в файл, но никто не замечал, что таймер перестал ходить: «всё ок» и
+    «сторож умер» выглядели одинаково. Возвращает причину или пустую строку.
+    """
+    import time
+    last = float(state.get("last_attempt_at") or 0)
+    if not last:
+        return "монитор ещё ни разу не запускался"
+    age_h = ((time.time() if now is None else now) - last) / 3600
+    if age_h > max_age_h:
+        return f"монитор не запускался {age_h:.1f} ч (порог {max_age_h:g} ч)"
+    return ""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--attest", default="http://127.0.0.1:8185")
@@ -165,8 +189,14 @@ def main() -> int:
         for r in res["rows"]:
             print(("OK   " if r["ok"] else "FAIL ") + f"{r['code'] or r['error']:>12} · {r['name']}")
         print(f"итог: {res['checked'] - res['down']}/{res['checked']} живы")
+    stale = stale_problem(_load_state(a.state))
+    if stale:
+        print("ВНИМАНИЕ:", stale)
     if a.alert:
         print("алерт:", notify(res, state_path=a.state))
+        if stale:
+            from attest import alerts
+            alerts.post(f"⚠️ сторож продуктов: {stale}")
     return 0 if res["ok"] else 1
 
 

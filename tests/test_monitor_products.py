@@ -53,8 +53,9 @@ def test_every_watchdog_product_is_monitored_or_explicitly_excluded():
         assert slug in monitored_products or slug in excluded, f"{slug} выпал из мониторинга"
 
 
-def test_channel_vault_page_is_alive_and_priced():
-    """Пока продукт продаётся, страница обязана отвечать и показывать цену — иначе деньги в пустоту."""
-    assert mp.EXPECTED_PRICE["Channel Vault"] == "19 USD"
+def test_channel_vault_is_monitored_as_waitlist_not_as_a_sale():
+    """03.12.2026: продукт снят с продажи. Требовать цену — значит держать монитор вечно красным."""
     names = [n for n, _ in mp.PRODUCTS]
-    assert "Channel Vault" in names
+    assert "Channel Vault (waitlist)" in names
+    assert "Channel Vault" not in mp.EXPECTED_PRICE
+    assert "Channel Vault (waitlist)" in mp.WAITLIST
