@@ -60,7 +60,7 @@ LIMITS = [
 
 ERRORS = [
     ("400", "тело не разобрано; ничего не списано. Поля: `error` (текст), `code` (`INVALID_JSON` / "
-            "`NOT_AN_OBJECT` / `ARTIFACT_REQUIRED` — поле `artifact` обязательно), `retryable: false`, "
+            "`NOT_AN_OBJECT` / `ARTIFACT_REQUIRED` / `RECEIPT_REQUIRED` / `EMAIL_REQUIRED` / `BAD_LENGTH` / `RECEIPT_REJECTED` / `TRANSFER_REJECTED` — что именно поправить), `retryable: false`, "
             "`hint` — что именно исправить"),
     ("402", "free limit reached. Body carries `free_remaining: 0`, `resets_at`, and three ways forward: "
             "`free_pack` (100 checks/30 days), `human_review` (one artifact, free), `pay_human` (99 USDC)"),

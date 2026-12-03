@@ -2262,7 +2262,8 @@ class AttestHandler(BaseHTTPRequestHandler):
             # кого мы хотели удержать. С почтой — 100 проверок и письмо с
             # ключом; без почты — 20 проверок, ключ сразу в ответе.
             if email and not EMAIL_RE.fullmatch(email):
-                self._send_json(400, {"error": "a valid email is required"})
+                self._send_json(400, self._err_body("EMAIL_REQUIRED", "a valid email is required",
+                                                   "поле email обязательно: на него уходит результат"))
                 return
             # Ключ выдаём сразу, а не «в течение дня»: заявка без ключа —
             # это человек, который ушёл ждать письмо, которого никто не
@@ -2565,7 +2566,8 @@ class AttestHandler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
-            self._send_json(400, {"error": "Content-Length is not a number"})
+            self._send_json(400, self._err_body("BAD_LENGTH", "Content-Length is not a number",
+                                                   "отправьте запрос с числовым Content-Length или без него"))
             return
         if length <= 0 or length > MAX_BODY_BYTES:
             self._send_json(400, {"error": f"body must be 1..{MAX_BODY_BYTES} bytes"})
@@ -2900,7 +2902,8 @@ document.getElementById('go').onclick = async () => {{
         note = str(payload.get("note") or "").strip()[:400]
         csv_text = payload.get("csv")
         if not EMAIL_RE.fullmatch(email):
-            self._send_json(400, {"error": "a valid email is required"})
+            self._send_json(400, self._err_body("EMAIL_REQUIRED", "a valid email is required",
+                                                   "поле email обязательно: на него уходит результат"))
             return
         if not isinstance(csv_text, str):
             self._send_json(400, {"error": "csv must be a string"})
@@ -2974,7 +2977,8 @@ document.getElementById('go').onclick = async () => {{
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
-            return self._send_json(400, {"error": "Content-Length is not a number"})
+            return self._send_json(400, self._err_body("BAD_LENGTH", "Content-Length is not a number",
+                                                   "отправьте запрос с числовым Content-Length или без него"))
         if length <= 0:
             return self._send_json(400, {"error": "empty body"})
         # Лимит относится к ZIP, а обёртка multipart добавляет поля заявки и
@@ -3052,11 +3056,16 @@ document.getElementById('go').onclick = async () => {{
                 confirmations=int(os.environ.get("ATTEST_RPC_CONFIRMATIONS", "2")),
             )
         except payment_receipt.ReceiptRejected as exc:
-            return self._send_json(exc.status, {"error": exc.message,
-                                                "spec": payment_receipt.SPEC})
+            body = self._err_body("RECEIPT_REJECTED", exc.message,
+                                  "проверьте поля квитанции: subject, chain, tx_hash")
+            body["spec"] = payment_receipt.SPEC
+            return self._send_json(exc.status, body)
         except onchain.TransferRejected as exc:
             # Перевод не найден или не подтверждён — 422 с причиной из цепи.
-            return self._send_json(422, {"error": str(exc), "spec": payment_receipt.SPEC})
+            body = self._err_body("TRANSFER_REJECTED", str(exc),
+                                  "проверьте, что перевод виден в обозревателе и подтверждён")
+            body["spec"] = payment_receipt.SPEC
+            return self._send_json(422, body)
         except FileNotFoundError:
             return self._send_json(503, {
                 "error": "signing key is not configured: run `python3 -m attest keygen`"})
@@ -3081,7 +3090,11 @@ document.getElementById('go').onclick = async () => {{
         if payload is None:
             return
         if "receipt" not in payload:
-            return self._send_json(400, {"error": 'field "receipt" is required'})
+            # 03.12.2026: единственный 400 без контракта — документация обещает code/retryable/hint,
+            # а клиент получал только текст. Теперь как у остальных ошибок.
+            return self._send_json(400, self._err_body(
+                "RECEIPT_REQUIRED", 'field "receipt" is required',
+                "передайте квитанцию в поле receipt: JSON из /api/receipt/issue"))
         verdict = payment_receipt.verify(payload["receipt"],
                                          expected_key=payload.get("expected_key") or None)
         self._send_json(200, verdict.as_dict())
@@ -3821,7 +3834,8 @@ document.getElementById('go').onclick = async () => {{
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
-            self._send_json(400, {"error": "Content-Length is not a number"})
+            self._send_json(400, self._err_body("BAD_LENGTH", "Content-Length is not a number",
+                                                   "отправьте запрос с числовым Content-Length или без него"))
             return None
         if length <= 0:
             self._send_json(400, {"error": "empty body"})
