@@ -1982,7 +1982,8 @@ class AttestHandler(BaseHTTPRequestHandler):
                 self._send_json(404, {"error": "og.png not found"})
         elif path == "/benchmark":
             from attest.benchmark_page import benchmark_page  # noqa: PLC0415
-            self._send(200, benchmark_page().encode("utf-8"), "text/html; charset=utf-8")
+            # Через _send_html, чтобы получить один canonical: страница в карте сайта.
+            self._send_html(benchmark_page(), cache_seconds=300)
         elif path == "/benchmark.json":
 
             # Сырые данные для цитирования: имена серверов вырезаны, поля — только числа.
@@ -3877,8 +3878,21 @@ document.getElementById('go').onclick = async () => {{
             remaining -= len(chunk)
 
     def _send_html(self, html: str, cache_seconds: int = 0) -> None:
+        # 03.12.2026: у шести страниц карты сайта не было canonical — краулер видел /article?ref=x,
+        # /catalogs?utm=… как отдельные адреса. Вставляем один канонический адрес из пути запроса
+        # (без query), если страница не задала свой и не просит noindex.
         headers = {"Cache-Control": f"public, max-age={int(cache_seconds)}"} if cache_seconds > 0 else None
-        self._send(200, html.encode("utf-8"), "text/html; charset=utf-8", headers)
+        self._send(200, self._with_canonical(html).encode("utf-8"), "text/html; charset=utf-8", headers)
+
+    def _with_canonical(self, html: str) -> str:
+        """Один канонический адрес на HTML-страницу. Свой canonical не трогаем, noindex не трогаем."""
+        if 'rel="canonical"' in html or 'name="robots"' in html and "noindex" in html:
+            return html
+        if "</head>" not in html:
+            return html
+        path = (self.path or "/").split("?", 1)[0] or "/"
+        return html.replace("</head>",
+                            f'<link rel="canonical" href="{_base_url()}{path}"></head>', 1)
 
     def _send_json(
         self, status: int, body: Any, extra_headers: dict[str, str] | None = None

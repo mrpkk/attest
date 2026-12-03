@@ -268,7 +268,7 @@ def scan_page(ref: str = "") -> str:
 def _scan_page_raw() -> str:
     return """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MCP server scan — check tools, annotations and hidden instructions | attest</title>
+<title>MCP server scan — tools, annotations, hidden instructions</title>
 <meta name="description" content="Scan any MCP server in 30 seconds: which tools can move money or state, whether annotations exist, and whether descriptions contain hidden instructions. No account, five scans a day free.">
 <link rel="canonical" href="https://attest.rta.lat/scan">
 <!-- 30.11.2026: у страницы не было OG-тегов — ссылка в X/TG/HN показывалась голым URL без превью. -->
