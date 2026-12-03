@@ -5,7 +5,7 @@ from attest import offer_page as op
 
 
 def test_draft_is_marked_and_noindex(monkeypatch):
-    for key in ("NAME", "INN", "CITY", "TG_CONTACT"):
+    for key in ("NAME", "INN", "OGRNIP", "CITY", "TG_CONTACT"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr(op, "ENV", op.Path("/nonexistent/.env"))
     html = op.page()
@@ -17,6 +17,7 @@ def test_draft_is_marked_and_noindex(monkeypatch):
 def test_full_offer_has_requisites_and_sections(monkeypatch):
     monkeypatch.setenv("NAME", "Иванов Иван Иванович")
     monkeypatch.setenv("INN", "123456789012")
+    monkeypatch.setenv("OGRNIP", "320590000000001")
     monkeypatch.setenv("CITY", "Москва")
     monkeypatch.setenv("TG_CONTACT", "@owner")
     html = op.page()

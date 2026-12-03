@@ -47,6 +47,34 @@ def webhook_configured() -> bool:
     return bool(_env_value(ENV_KEY))
 
 
+def webhook_problem(url: str | None = None) -> str:
+    """Почему webhook не заработает — до того, как случится авария.
+
+    03.12.2026: `webhook_configured()` считал настроенным любой непустой текст, поэтому опечатка или
+    перевод строки в ~/.env давали «slack» в /health, а тревога при падении уходила в никуда и только
+    потом — в запасной канал. Теперь форма проверяется: https, без пробелов, у Slack — путь /services/.
+    """
+    raw = url if url is not None else _env_value(ENV_KEY)
+    if not raw:
+        return "webhook не задан"
+    if any(ch.isspace() for ch in raw):
+        return "адрес содержит пробел или перевод строки — Slack его не примет"
+    low = raw.lower()
+    if not low.startswith("https://"):
+        rest = low.split("://", 1)[-1]
+        host = rest.split("/", 1)[0].split(":")[0]
+        # Локальный релей/тестовый приёмник по http — допустимая цель; внешний http Slack отвергнет.
+        if host not in ("127.0.0.1", "localhost", "::1", "[::1]"):
+            return "нужен https:// — Slack и Mattermost не принимают http"
+    host = low.split("/", 3)[2] if "/" in low[8:] else low[8:]
+    path = "/" + low.split("/", 3)[3] if low.count("/") >= 3 else ""
+    if "hooks.slack.com" in host and not path.startswith("/services/"):
+        return "для hooks.slack.com путь должен начинаться с /services/"
+    if not path.strip("/"):
+        return "в адресе нет пути — это не webhook"
+    return ""
+
+
 #: Запасной канал. Slack-webhook владелец ещё не завёл (26.11.2026: в ~/.env ноль совпадений),
 #: поэтому тревога уходила только в journalctl — то есть её никто не видел. Telegram-канал проекта
 #: уже работает, и он честно называется запасным, а не «Slack».
@@ -103,6 +131,17 @@ def post(text: str, url: str | None = None, timeout: int = 10,
     восстанавливаются, а потерянный алерт — это «тишина вместо тревоги» (26.11.2026).
     """
     target = url or _env_value(ENV_KEY)
+    if target and url is None and webhook_problem(target):
+        # Настроен, но заведомо мёртв: не тратим попытку на инцидент — сразу запасной канал.
+        why = webhook_problem(target)
+        note = f"⚠️ Slack webhook настроен неверно ({why}). "
+        ok2, why2 = _post_telegram(note + text)
+        log.warning("webhook: %s; Telegram: %s (%s)", why, ok2, why2)
+        if ok2:
+            _mark_delivered()
+            return True, ""
+        _keep_undelivered(text, f"webhook_config:{why}; telegram:{why2}")
+        return False, f"webhook_config:{why}; telegram:{why2}"
     if not target:
         ok, why = _post_telegram(text)
         if ok:
@@ -148,7 +187,7 @@ def post(text: str, url: str | None = None, timeout: int = 10,
 
 def delivery_channel() -> str:
     """Куда реально уйдёт алерт: slack (webhook), telegram (запасной) или никуда."""
-    if webhook_configured():
+    if webhook_configured() and not webhook_problem():
         return "slack"
     if _env_value(TG_TOKEN_KEY):
         return "telegram"
@@ -238,6 +277,7 @@ def reset_payment_state() -> None:
 def status() -> dict:
     """Что видно снаружи: настроен ли канал и когда последний раз что-то уходило."""
     return {"webhook_configured": webhook_configured(),
+            "webhook_problem": webhook_problem(),
             "delivery_channel": delivery_channel(),
             "last_error_alert_at": _state["sent_at"] or None,
             "last_down_alert_at": _state["down_sent_at"] or None,
