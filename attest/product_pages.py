@@ -716,14 +716,14 @@ a header, we say so and ask — we do not guess the header.</p>
 <p>Download a synthetic spend log with one duplicate and one failed-but-billed row, then send it the same way
 you would send yours. This file is invented for the example; no customer data is inside.</p>
 <p><a class="btn small" href="/docs/scan/sample.csv?ref=docs-scan">Download sample.csv</a>
-<span class="meta">5 columns, 6 rows, ~300 bytes</span></p>
+<span class="meta">{ex_col_count} columns, {ex_rows} rows, {ex_bytes} bytes</span></p>
 <pre><code>curl -s -X POST https://attest.rta.lat/api/free-scan \
   -H 'content-type: application/json' \
   -d "{\"email\": \"you@example.com\", \"csv\": $(python3 -c 'import json;print(json.dumps(open(\"sample.csv\").read()))' 2>/dev/null || echo '\"…\"')}"</code></pre>
 
 <h2>Example of what a reply looks like</h2>
-<pre><code>Read: 6 rows, columns: date,amount,asset,payee,tx_hash
-Found: 1 duplicate (0.42 USDC to api.vendor.example, same day, two hashes present)
+<pre><code>Read: {ex_rows} rows, columns: {ex_columns}
+Found: {ex_dups} duplicate (0.42 USDC to api.vendor.example, same day, two hashes present)
 Cannot say: whether the second call was a retry — the log has no status column
 Next: with a month of rows and statuses, the $199 audit can tie each finding to a row.</code></pre>
 <p class="meta">This is a synthetic example, not a customer file. It shows the shape of an answer:
@@ -829,14 +829,18 @@ def scan_docs_page(limit: int = 5) -> str:
     Нужна потому, что «пришлите CSV» без описания границ — это просьба поверить
     на слово; здесь границы названы до отправки файла.
     """
-    from .free_scan import CHECKS
-
-    from .free_scan import MAX_CSV_BYTES
+    from .free_scan import CHECKS, MAX_CSV_BYTES, example_facts
 
     rows = "\n".join(f"<tr><td>{c['title']}</td><td>{c['means']}</td></tr>" for c in CHECKS)
     kb = MAX_CSV_BYTES // 1024
+    ex = example_facts()
     body = (SCAN_DOCS_BODY.replace("__FREE_LIMIT__", str(limit)).replace("__CHECK_ROWS__", rows)
-            .replace("__MAX_KB__", str(kb)).replace("__CHECK_COUNT__", str(len(CHECKS))))
+            .replace("__MAX_KB__", str(kb)).replace("__CHECK_COUNT__", str(len(CHECKS)))
+            .replace("{ex_rows}", str(ex["rows"]))
+            .replace("{ex_columns}", ",".join(ex["columns"]))
+            .replace("{ex_col_count}", str(len(ex["columns"])))
+            .replace("{ex_dups}", str(ex["duplicates"]))
+            .replace("{ex_bytes}", str(ex["bytes"])))
     # 28.11.2026: FAQ была только в JSON-LD, на странице вопросов не было — это cloaking:
     # структурированные данные обещали Q&A, которых пользователь не видит. Теперь один источник.
     import html as _html

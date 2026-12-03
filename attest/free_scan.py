@@ -86,6 +86,25 @@ def _has_header(cells: list[str]) -> bool:
     return not any(_DATA_CELL.match(cell) for cell in cells if cell)
 
 
+def example_facts(raw: str | None = None) -> dict[str, object]:
+    """Числа для примера на /docs/scan — считаются тем же кодом, что читает файл клиента.
+
+    03.12.2026: пример ответа был написан руками («6 rows», «1 duplicate»). Правка SAMPLE_CSV сделала бы его
+    ложью. Теперь значения берутся отсюда, а тест сверяет страницу с этим словарём.
+    """
+    raw = SAMPLE_CSV if raw is None else raw
+    parsed = parse_csv(raw)
+    rows = [r for r in list(csv.reader(io.StringIO(raw)))[1:] if any(c.strip() for c in r)]
+    seen: set[tuple[str, ...]] = set()
+    duplicates = 0
+    for row in rows:
+        key = (row[0].strip(), row[1].strip(), row[3].strip()) if len(row) >= 4 else tuple(row)
+        duplicates += key in seen
+        seen.add(key)
+    return {"rows": parsed["rows"], "columns": parsed["columns"], "missing": parsed["missing"],
+            "duplicates": duplicates, "bytes": len(raw.encode("utf-8"))}
+
+
 def parse_csv(raw: str) -> dict[str, object]:
     """Проверить CSV и вернуть только то, что нужно для записи и ответа."""
     if not isinstance(raw, str) or not raw.strip():

@@ -4763,3 +4763,23 @@ Mattermost разрешён, канал падает в telegram, `post()` не 
 Пакет алертов — **58 passed**; **17 passed** по оферте.
 
 **HTTP:** `attest.rta.lat/health` — **200**, `alerts.delivery_channel = telegram`, `undelivered = 0`.
+
+## 03.12.2026 — пример ответа на /docs/scan считается кодом, а не написан руками
+
+**Проверяемый пункт 1: пример в HTML больше не может соврать.** Было вписано руками: «Read: 6 rows»,
+«Found: 1 duplicate», «~300 bytes». Теперь `free_scan.example_facts()` читает тот же синтетический CSV
+через `parse_csv()`, считает дубли по (date, amount, payee) и отдаёт числа странице: **6 строк, 5 колонок,
+673 байта, 1 дубль**. Допишет кто-то строку в пример — страница скажет новое число.
+
+**Проверяемый пункт 2: тест сверяет страницу с кодом, а не с текстом.** Новый
+`tests/test_docs_scan_example_matches_code.py` (4): строка `Read: N rows, columns: …` строится из `example_facts()`,
+`Found: N duplicate` совпадает с подсчётом, мета «N columns, N rows, N bytes» совпадает, и отдельно — что
+страница меняется вместе с примером (7 строк → 7).
+
+**Проверяемый пункт 3: границы названы на той же странице.** Тест требует «200 KB» (из `MAX_CSV_BYTES`, не
+из текста), раздел «What the scan does not do» и «Not an automated verdict» — то есть лимиты и границы
+остаются на странице при любых правках.
+
+**Тесты:** целевые — **25 passed**; полный прогон — **1384 passed, 5 skipped, 1 xfailed**.
+
+**HTTP:** `https://attest.rta.lat/docs/scan` — **200**, 16 084 байта, в отданном HTML `Read: 6 rows`.
