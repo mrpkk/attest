@@ -23,13 +23,13 @@ CARDS = [
 def tools_page() -> str:
     cards = []
     for title, price, product, desc, why in CARDS:
-        wait = product == "channel-vault-export"
+        wait = product in ("channel-vault-export", "doc-answer-box")
         href = ("/contact?topic=waitlist"
                 if wait else f"https://nidhipati.ailegal.legal/buy?product={escape(product)}")
         cta = "Оставить почту" if wait else "Оплатить картой"
         cards.append(f"""<div class="c">
 <h2>{escape(title)}</h2>
-<p class="p">${escape(price)}</p>
+<p class="p">{"скоро" if wait else "$" + escape(price)}</p>
 <p>{escape(desc)}</p>
 <p class="w">{escape(why)}</p>
 <a class="b" href="{href}">{cta}</a>

@@ -114,8 +114,9 @@ def store_page() -> str:
               "https://nidhipati.ailegal.legal/buy?product=drift-kill-switch", "Add limits"),
         _card("simple", "Site Guard", "$49/yr", "Uptime every 5 minutes, SSL and domain expiry, alerts to Telegram. One site, 12 months.",
               "https://nidhipati.ailegal.legal/buy?product=site-guard-year", "Guard my site"),
-        _card("simple", "Doc Answer Box", "$49", "Upload documents, get a link that answers with citations and refuses when unsure. One team.",
-              "https://nidhipati.ailegal.legal/buy?product=doc-answer-box", "Open the box"),
+        # 04.12.2026: выдача идёт через Pramana; пока она 502 — не обещаем покупку, честный waitlist.
+_card("simple", "Doc Answer Box", "soon", "Upload documents, get a link that answers with citations and refuses when unsure. One team.",
+              "/contact?topic=waitlist", "Join waitlist"),
         _card("simple", "Sheet Doctor", "$19", "Duplicates, whitespace, dates and broken rows: clean file plus a fix report. Up to 50k rows.",
               "https://nidhipati.ailegal.legal/buy?product=sheet-doctor", "Clean my file"),
         _card("simple", "Channel Vault", "soon", "Full export of a Telegram channel: posts, media, members. The exporter is being finished.",
@@ -136,7 +137,6 @@ def store_page() -> str:
                 ("KARTA receipt", "$19", "Agent spend receipt", "https://nidhipati.ailegal.legal/buy?product=karta-report"),
                 ("Drift mandate", "$79", "Spend limits and kill switch", "https://nidhipati.ailegal.legal/buy?product=drift-kill-switch"),
                 ("Site Guard", "$49", "Uptime, SSL and domain", "https://nidhipati.ailegal.legal/buy?product=site-guard-year"),
-                ("Doc Answer Box", "$49", "RAG for a folder", "https://nidhipati.ailegal.legal/buy?product=doc-answer-box"),
                 ("Sheet Doctor", "$19", "Excel and CSV cleanup", "https://nidhipati.ailegal.legal/buy?product=sheet-doctor"),
             ]
         ],

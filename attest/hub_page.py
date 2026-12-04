@@ -9,8 +9,8 @@ def hub_page() -> str:
         # Витрина не должна обещать покупку несобранного: только почта в лист ожидания.
         ("Channel Vault", "скоро", "/contact?topic=waitlist",
          "Бэкап Telegram-канала в ZIP. Экспорт доделывается — оставьте почту."),
-        ("Doc Answer Box", "$49", "https://nidhipati.ailegal.legal/buy?product=doc-answer-box",
-         "Вопросы по своим документам с цитатами."),
+        ("Doc Answer Box", "скоро", "/contact?topic=waitlist",
+         "Вопросы по своим документам с цитатами. Выдача идёт через сервис, который сейчас недоступен."),
         ("Sheet Doctor", "$19", "https://nidhipati.ailegal.legal/buy?product=sheet-doctor",
          "Чистка Excel/CSV и отчёт."),
     ]

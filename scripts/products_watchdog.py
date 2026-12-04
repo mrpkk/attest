@@ -36,7 +36,7 @@ STATE = ROOT / "data" / "products_watchdog.json"
 PRODUCTS: dict[str, str] = {
     "site-guard-year": "site_guard",       # реальные проверки сайтов клиентов
     "sheet-doctor": "sheet_doctor",        # скрипт действительно чистит файл
-    "doc-answer-box": "pay_only",          # доставка вручную, проверяем кассу
+    "doc-answer-box": "not_built",        # выдача через Pramana (502); с 04.12.2026 не продаётся, витрина скоро
     "channel-vault-export": "not_built",   # продукт ещё не готов — так и помечаем
     # 29.11.2026: на /store продаются три SKU, которых сторож не видел вообще — их падение
     # заметил бы только покупатель. Все три с ручной/мгновенной доставкой, проверяем кассу.
@@ -51,7 +51,6 @@ PRODUCTS: dict[str, str] = {
 SERVICE_CHECK: dict[str, str] = {
     "drift-kill-switch": "https://drift.rta.lat/health",
     "karta-report": "https://karta.rta.lat/health",
-    "doc-answer-box": "https://pramana.ailegal.legal/health",
 }
 
 #: Где товар показан покупателю (кроме кассы). 29.11.2026: сторож проверял только страницу
