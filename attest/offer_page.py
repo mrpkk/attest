@@ -15,7 +15,7 @@ ENV = Path.home() / ".env"
 # 03.12.2026: у ИП для модерации эквайринга нужен ещё ОГРНИП — без него анкета неполная, а страница
 # этого не замечала и могла выглядеть «готовой».
 FIELDS = {"fio": ("NAME", "ФИО"), "inn": ("INN", "ИНН"), "ogrnip": ("OGRNIP", "ОГРНИП"),
-          "city": ("CITY", "город"), "contact": ("TG_CONTACT", "контакт")}
+          "city": ("ADDRESS_CITY", "город"), "contact": ("TG_CONTACT", "контакт")}
 SITE = "https://attest.rta.lat"
 EMAIL = "maxim.pkk@gmail.com"
 
@@ -34,7 +34,14 @@ def _env(key: str) -> str:
 
 
 def requisites() -> dict[str, str]:
-    return {name: _env(env_key) for name, (env_key, _) in FIELDS.items()}
+    req = {name: _env(env_key) for name, (env_key, _) in FIELDS.items()}
+    # 08.12.2026: в ~/.env актуальные имена ADDRESS_CITY; CITY оставлен как старое имя.
+    if not req.get("city"):
+        req["city"] = _env("CITY")
+    # Контакт для оферты: TG_CONTACT, иначе официальный e-mail (он уже в тексте оферты).
+    if not req.get("contact"):
+        req["contact"] = EMAIL
+    return req
 
 
 def missing() -> list[str]:
