@@ -24,6 +24,13 @@ rules must be applied as a set, and a checkpoint signed by a stranger must never
 against someone else's history. **[What a verifier must reject →](https://attest.rta.lat/receipts)**
 
 Live: **<https://attest.rta.lat/demo>** · Receipts: **<https://attest.rta.lat/receipts>** ·
+
+## Why now (market, 2026)
+- MCP goes enterprise: maintainers (Anthropic/AWS/Microsoft/OpenAI) prioritize authz/governance/audit (TNS, 2026-04-06).
+- Google Workspace (2026-11-25) adds agent confirmations, admin audit/revoke, DLP and AI Tools Addendum for MCP/CLI.
+- EU AI Act logging (Art.12/19/26) pushes audit trails kept >=6 months.
+**attest fit:** signed action/artifact receipts + offline verify + deny-evidence + MCP pre-connect/micro-audit.
+
 Offline verifier: **<https://attest.rta.lat/verify-offline>** · Docs: **<https://attest.rta.lat/docs>** ·
 Refusal evidence for agents ($99 / 30 days): **<https://attest.rta.lat/deny-evidence>**
 
