@@ -24,6 +24,10 @@ def main(argv: list[str] | None = None) -> int:
     # обещает команду — она обязана существовать, а не только упоминаться
     # (18.10.2026 CI это подтвердил: обещание было ложным).
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["config-scan"]:
+        from .config_scan import main as config_scan_main
+
+        return config_scan_main(argv[1:])
     if argv[:1] == ["keygen"]:
         from .signing import KEY_PATH, generate_keypair
 

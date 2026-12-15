@@ -4,6 +4,14 @@ MCP server scan — any public tool list in 30 seconds, no account:
 **<https://attest.rta.lat/scan?ref=readme>** — what each tool can move or delete, which annotations are
 missing, and where a description tries to instruct the agent.
 
+**Local AI-CLI config scan** (`attest config-scan [files...]`, or `python3 -m attest.config_scan`):
+reads MCP server definitions from Claude Code (`~/.claude.json`, `.mcp.json`), Codex CLI
+(`~/.codex/config.toml`), Gemini CLI (`~/.gemini/settings.json`) and Cursor (`~/.cursor/mcp.json`).
+Flags shell wrappers, `curl | sh`, `rm -rf`, dangerous permission flags, unpinned `npx`/`uvx` packages,
+plaintext secrets and `http://` MCP URLs; `--json` for machine output. Optional cyber-model review of
+tool descriptions: `python3 -m attest.cyber_review --tools tools.json` (needs `CYBER_REVIEW_API_KEY` or
+`HUGGINGFACE_API_KEY`; disabled without a key).
+
 Free scan of an agent's spend log: **<https://attest.rta.lat/free-scan?ref=readme>** — what is checked,
 the limits and what the scan does *not* do: **<https://attest.rta.lat/docs/scan>**.
 
