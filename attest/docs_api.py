@@ -117,8 +117,21 @@ CURL = [
 curl -s -X POST https://attest.rta.lat/verify \\
   -H 'content-type: application/json' \\
   -H "X-PAYMENT: <payment payload>" \\
-  -d '{"artifact": {...}}'"""),
+  -d '{"artifact": {"findings": []}}'"""),
 ]
+
+# 03.12.2026: два примера при копипасте упирались в 400, хотя выглядели готовыми:
+# `YOUR_EMAIL` отклоняется как EMAIL_REQUIRED, а `{...}` в x402 — не JSON вовсе. Пояснения под блоком.
+CURL_NOTES = {
+    "Free spend scan (short CSV)": "Replace YOUR_EMAIL with your own address: the placeholder is rejected "
+                                   "with 400 EMAIL_REQUIRED — the address is where the report is sent.",
+    "Scan a public MCP server": "https://your-mcp.example/rpc is a placeholder; an unresolvable host returns "
+                                "400 host does not resolve.",
+    "Verify a receipt without trusting us": "A placeholder receipt gets 200 with verdict malformed — paste the "
+                                            "object returned by /api/receipt/issue.",
+    "Pay per call (x402)": "Without the X-PAYMENT header this is a free call (200); the 402 challenge appears "
+                           "only when the paid rail is enabled.",
+}
 
 
 def openapi_paths() -> list[str]:
@@ -167,7 +180,9 @@ def page_html(limits: list[tuple[str, str]] | None = None) -> str:
     error_rows = "".join(f"<tr><td><code>{code}</code></td><td>{text}</td></tr>"
                          for code, text in ERRORS)
     curl_blocks = "".join(
-        f"<h3>{title}</h3><pre><code>{body}</code></pre>" for title, body in CURL)
+        f"<h3>{title}</h3><pre><code>{body}</code></pre>"
+        + (f"<p class=\"s\">{CURL_NOTES[title]}</p>" if title in CURL_NOTES else "")
+        for title, body in CURL)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>attest API — endpoints, limits, errors, curl | attest</title>
