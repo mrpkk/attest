@@ -343,12 +343,29 @@ def tunnel_state(public=check_http if False else None, local=None, code=None) ->
     return {"status": "ok", "public": pub, "local": loc}
 
 
+HEAL_STAMP = Path("/tmp/opencode/attest-tunnel-heal.ts")
+TUNNEL_HEAL_COOLDOWN_S = 900  # 15.12.2026: после падения edge туннель через Tor восстанавливается 1-3 мин; рестарт каждые 2 мин не даёт ему подключиться
+
+
 def heal_tunnel(restart=None, probe=None, kill=None, start=None) -> dict:
     """Origin 200, публично 502 — это застрявший туннель: перезапуск поднимает за секунды.
 
     29.11.2026: cloudflared держал в памяти старую конфигурацию (ingressRule=28 → мёртвый 8180),
     и витрина отдавала 502, пока я не перезапустил вручную. Касса должна лечить это сама.
     """
+    if restart is None and probe is None and kill is None and start is None:
+        try:
+            last = int(HEAL_STAMP.read_text())
+        except (OSError, ValueError):
+            last = 0
+        now = time.time()
+        if now - last < TUNNEL_HEAL_COOLDOWN_S:
+            return {"status": "tunnel", "public": 0, "local": 200,
+                    "detail": f"туннель восстанавливается, рестарт на кулдауне ещё {int(TUNNEL_HEAL_COOLDOWN_S - (now - last))} c"}
+        try:
+            HEAL_STAMP.write_text(str(int(now)))
+        except OSError:
+            pass
     restart = restart or (lambda: subprocess.run(
         ["systemctl", "--user", "restart", "rta-tunnel.service"],
         capture_output=True, text=True, timeout=60))
