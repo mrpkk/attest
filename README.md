@@ -17,6 +17,7 @@ the limits and what the scan does *not* do: **<https://attest.rta.lat/docs/scan>
 
 Benchmark, 360 public MCP servers tried, 192 answered: **94% declare no receipt and 96% no stop switch**.
 Numbers, method and limits: **<https://attest.rta.lat/benchmark?ref=readme>** — names withheld, raw data CC0.
+Report: **MCP Trust Index 2026** — <https://github.com/mrpkk/attest/blob/main/docs/MCP-TRUST-INDEX-2026.md>.
 
 **AI Agent Risk Audit, $499** — twelve checks on one agent: what can spend, what can change state, caps,
 stop path, receipts, mandate, logs. A written report in five working days, signed so it can be verified
