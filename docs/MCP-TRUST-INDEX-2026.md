@@ -117,3 +117,9 @@ This is not a claim that 94% of servers are malicious. It is a measurement of **
 - Raw anonymised dataset and benchmark page: https://attest.rta.lat/benchmark (CC0). This report is a public summary; full aggregate data is reproducible from the scanner in the `mrpkk/attest` repository.
 
 *Report date: 2026-12-16. Prepared by IndrA for mrpkk / attest.*
+
+---
+
+## Update 19.12.2026 — external confirmation
+
+A third-party AI-agent platform (Lindy) confirmed in writing (18.12.2026) that it does **not** independently audit third-party MCP servers for permissions, egress policies, or audit trail: "user carries responsibility for vetting external MCP servers". Its team is reviewing "adding a third-party visibility layer alongside the advertised tool list". This is the gap measured above (94% no receipt, 96% no stop switch): the tool list is visible, the control layer underneath is not audited.
