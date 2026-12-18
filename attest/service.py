@@ -870,7 +870,7 @@ the attestation, so you can verify it yourself without trusting this service.</d
 
 <p class="hint">Source: <a href="https://github.com/mrpkk/attest">github.com/mrpkk/attest</a> ·
 BusinessMCP: <a href="https://businessmcp.com/mcp-servers/attest">marketplace</a> ·
-Set: <a href="https://indra.rta.lat">indra.rta.lat</a> · <a href="/hi">हिन्दी</a></p>
+Set: <a href="https://indra.rta.lat">indra.rta.lat</a> · <a href="/benchmark">MCP Trust Index 2026</a> · <a href="/hi">हिन्दी</a></p>
 </div>
 <script src="/feedback.js" defer></script>
 <script>
@@ -982,8 +982,8 @@ review of one artifact is a separate offer, at <a href="/review">/review</a>.</p
     ('# 402 + challenge: price, asset, network, payTo', '# 402 + चुनौती: कीमत, संपत्ति, नेटवर्क, payTo'),
     ('# sign the EIP-3009 authorization with any x402 client, then:',
      '# किसी भी x402 क्लाइंट से EIP-3009 प्राधिकरण पर हस्ताक्षर करें, फिर:'),
-    ('<p class="hint">Source: <a href="https://github.com/mrpkk/attest">github.com/mrpkk/attest</a> ·\nBusinessMCP: <a href="https://businessmcp.com/mcp-servers/attest">marketplace</a> ·\nSet: <a href="https://indra.rta.lat">indra.rta.lat</a> · <a href="/hi">हिन्दी</a></p>',
-     '<p class="hint">स्रोत: <a href="https://github.com/mrpkk/attest">github.com/mrpkk/attest</a> ·\nबिज़नेसMCP: <a href="https://businessmcp.com/mcp-servers/attest">मार्केटप्लेस</a> ·\nसेट: <a href="https://indra.rta.lat">indra.rta.lat</a> · <a href="/">English</a></p>'),
+    ('<p class="hint">Source: <a href="https://github.com/mrpkk/attest">github.com/mrpkk/attest</a> ·\nBusinessMCP: <a href="https://businessmcp.com/mcp-servers/attest">marketplace</a> ·\nSet: <a href="https://indra.rta.lat">indra.rta.lat</a> · <a href="/benchmark">MCP Trust Index 2026</a> · <a href="/hi">हिन्दी</a></p>',
+     '<p class="hint">स्रोत: <a href="https://github.com/mrpkk/attest">github.com/mrpkk/attest</a> ·\nबिज़नेसMCP: <a href="https://businessmcp.com/mcp-servers/attest">मार्केटप्लेस</a> ·\nसेट: <a href="https://indra.rta.lat">indra.rta.lat</a> · <a href="/benchmark">MCP Trust Index 2026</a> · <a href="/">English</a></p>'),
     ('<h2 style="font-size:17px;margin:26px 0 6px">Need a human on it? Audit $199</h2>\n<p class="hint">One month of agent logs, five working days, one line of evidence per finding,\nand a report a human signs — read it once, check it yourself. Nothing found, no fee.\n<a href="/plans">pricing</a> ·\n<a href="https://nidhipati.ailegal.legal/site/sample-spend-audit.html">sample report</a></p>\n<p style="margin:10px 0 0"><a href="https://nidhipati.ailegal.legal/buy?product=agent-spend-audit" style="display:inline-block;background:#1c6b58;color:#eafff8;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Pay by card — $199</a></p>', '<h2 style="font-size:17px;margin:26px 0 6px">इसमें मानव चाहिए? ऑडिट $199</h2>\n<p class="hint">एक महीने के एजेंट लॉग, पाँच कार्यदिवस, हर निष्कर्ष के लिए एक साक्ष्य पंक्ति,\nऔर मानव द्वारा हस्ताक्षरित रिपोर्ट — एक बार पढ़ें, खुद जाँच लें। कुछ न मिला, तो कोई शुल्क नहीं।\n<a href="/plans">मूल्य</a> ·\n<a href="https://nidhipati.ailegal.legal/site/sample-spend-audit.html">नमूना रिपोर्ट</a></p>\n<p style="margin:10px 0 0"><a href="https://nidhipati.ailegal.legal/buy?product=agent-spend-audit" style="display:inline-block;background:#1c6b58;color:#eafff8;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">कार्ड से भुगतान करें — $199</a></p>'),
 )
 
