@@ -1,5 +1,7 @@
 # attest — trust layer for agent artifacts
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-mrpkk-attest-34c18a3d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-mrpkk-attest-34c18a3d)
+
 MCP server scan — any public tool list in 30 seconds, no account:
 **<https://attest.rta.lat/scan?ref=readme>** — what each tool can move or delete, which annotations are
 missing, and where a description tries to instruct the agent.
